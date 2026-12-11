@@ -1,0 +1,23 @@
+# A800 (80GB) Config: OpenOneRec-1.7B / OpenOneRec-8B on Amazon Reviews 2023
+model_name: OpenOneRec/OneRec-1.7B   # Switch to OpenOneRec/OneRec-8B for 7B/8B target
+dtype: bfloat16
+seq_len: 8192
+num_beams: 100                        # For NDCG@100 Semantic-ID Beam Search
+compression:
+  track1:
+    base_bits: 3
+    res_bits: 3
+    res_ratio: 0.30
+    use_ipw_geometry: true
+    use_curv_debias: true
+  track2a:
+    keep_ratio: 0.50
+    use_mass_and_moment_comp: true
+    use_layer_adaptive: true
+  joint_synergy:
+    mode: coupled_synergy
+    keep_ratio: 0.50
+    base_bits: 3
+    res_bits: 3
+    retained_res_ratio: 0.40
+    use_unified_signed_curv: true

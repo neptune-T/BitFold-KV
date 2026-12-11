@@ -1,0 +1,33 @@
+# Python & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Weights, datasets, and caches
+/checkpoints/
+/data/
+/.hf_cache/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.npz
+*.parquet
+*.jsonl
+*.jsonl.gz
+*.csv
+*.log
+
+# Local docs / scratch reports (excluded per user request)
+README.md
+README_HUAWEI.md
+A800_GUIDE.md
+
+# Legacy local prototype / scratch results (keep results/icml/ only)
+results/a800/
+results/*.json

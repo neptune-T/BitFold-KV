@@ -1,0 +1,75 @@
+{
+  "model": "OpenOneRec/OneRec-8B",
+  "meta": {
+    "num_items": 291564,
+    "num_users_built": 24
+  },
+  "results": {
+    "FP16_Full": {
+      "memory_saving_pct": 0.0,
+      "compression_ratio": 1.0,
+      "NDCG@100": 0.37851271415778054,
+      "Head_NDCG@100": 0.33342391347009936,
+      "Tail_NDCG@100": 0.3604937044392529,
+      "PPL": 8.26411359558367,
+      "prefill_comp_ms": 343.1329224258661,
+      "decode_ms": 40.37085631862283,
+      "peak_vram_gb": 45.76711559295654
+    },
+    "T2A_PyramidKV_50pct": {
+      "memory_saving_pct": 49.609375,
+      "compression_ratio": 1.9844961240310084,
+      "NDCG@100": 0.30038524623527774,
+      "Head_NDCG@100": 0.2487958467934294,
+      "Tail_NDCG@100": 0.322714435056,
+      "PPL": 9.195306256594987,
+      "prefill_comp_ms": 386.0578236170113,
+      "decode_ms": 36.18563488125801,
+      "peak_vram_gb": 39.871928215026855
+    },
+    "T2A_CaM_Merge_50pct": {
+      "memory_saving_pct": 49.609060176652505,
+      "compression_ratio": 1.9844837271286841,
+      "NDCG@100": 0.33615489231235085,
+      "Head_NDCG@100": 0.34701745281381674,
+      "Tail_NDCG@100": 0.32316478602596777,
+      "PPL": 8.923651666087782,
+      "prefill_comp_ms": 454.7059591859579,
+      "decode_ms": 35.947641264647245,
+      "peak_vram_gb": 35.440556049346924
+    },
+    "RecBitFoldV25_PH_50p_3b": {
+      "memory_saving_pct": 85.9705911182047,
+      "compression_ratio": 7.127914484204865,
+      "NDCG@100": 0.3693794510231116,
+      "Head_NDCG@100": 0.3332001863075395,
+      "Tail_NDCG@100": 0.3082682055923433,
+      "PPL": 8.390653729384145,
+      "prefill_comp_ms": 1952.8428763151169,
+      "decode_ms": 36.467245221138,
+      "peak_vram_gb": 40.66206502914429
+    },
+    "RecBitFoldV25_PH_40p_2b": {
+      "memory_saving_pct": 90.82082729950123,
+      "compression_ratio": 10.894352139866369,
+      "NDCG@100": 0.296189393408982,
+      "Head_NDCG@100": 0.2339372653171026,
+      "Tail_NDCG@100": 0.29811548650575986,
+      "PPL": 9.619171151320826,
+      "prefill_comp_ms": 1975.9558633901179,
+      "decode_ms": 37.80048815533519,
+      "peak_vram_gb": 37.500274658203125
+    },
+    "RecBitFoldV25_PH_30p_2b": {
+      "memory_saving_pct": 93.34681761537229,
+      "compression_ratio": 15.030731902155747,
+      "NDCG@100": 0.2910971721051889,
+      "Head_NDCG@100": 0.22728110007432772,
+      "Tail_NDCG@100": 0.2961284751703524,
+      "PPL": 9.853030659855095,
+      "prefill_comp_ms": 2089.8830163292587,
+      "decode_ms": 43.686433881521225,
+      "peak_vram_gb": 34.375009059906006
+    }
+  }
+}

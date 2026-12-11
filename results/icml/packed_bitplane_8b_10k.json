@@ -1,0 +1,72 @@
+{
+  "spec": {
+    "seq_len": 10000,
+    "num_layers": 36,
+    "num_kv_heads": 8,
+    "num_q_heads": 32,
+    "head_dim": 128,
+    "out_json": "/workspace/kvinfra_results/packed_bitplane_8b_10k.json"
+  },
+  "bit_exact_err": {
+    "K": 0.03125,
+    "V": 0.03125
+  },
+  "results": {
+    "FP16_Full (BF16)": {
+      "real_mb_per_user": 1440.0,
+      "real_saving_pct": 0.0,
+      "real_ratio": 1.0,
+      "decode_1layer_ms": 0.45955947240193684,
+      "decode_all_layers_ms": 16.544141006469726,
+      "max_concurrent_users_56gb_hbm": 39
+    },
+    "DynamicKV_50pct (BF16)": {
+      "real_mb_per_user": 720.0,
+      "real_saving_pct": 50.0,
+      "real_ratio": 2.0,
+      "decode_1layer_ms": 0.2523349285125732,
+      "decode_all_layers_ms": 9.084057426452636,
+      "max_concurrent_users_56gb_hbm": 79
+    },
+    "RecBitFoldV2_Quant_3b (Packed)": {
+      "real_mb_per_user": 290.69287109375,
+      "real_saving_pct": 79.81299506293402,
+      "real_ratio": 4.953681851852474,
+      "decode_1layer_ms": 1.9441824595133463,
+      "decode_all_layers_ms": 69.99056854248047,
+      "max_concurrent_users_56gb_hbm": 197
+    },
+    "RecBitFoldV2_Quant_2.3b (Packed)": {
+      "real_mb_per_user": 219.486328125,
+      "real_saving_pct": 84.75789388020833,
+      "real_ratio": 6.560773111935716,
+      "decode_1layer_ms": 1.481390889485677,
+      "decode_all_layers_ms": 53.330072021484376,
+      "max_concurrent_users_56gb_hbm": 261
+    },
+    "RecBitFoldV2_PreRoPE_50p_3b (Packed)": {
+      "real_mb_per_user": 188.28515625,
+      "real_saving_pct": 86.92464192708333,
+      "real_ratio": 7.647974108420987,
+      "decode_1layer_ms": 1.0085941314697267,
+      "decode_all_layers_ms": 36.30938873291016,
+      "max_concurrent_users_56gb_hbm": 304
+    },
+    "RecBitFoldV25_PH_40p_2b (Packed)": {
+      "real_mb_per_user": 120.76171875,
+      "real_saving_pct": 91.61376953125,
+      "real_ratio": 11.924308588064047,
+      "decode_1layer_ms": 1.1055263519287108,
+      "decode_all_layers_ms": 39.79894866943359,
+      "max_concurrent_users_56gb_hbm": 474
+    },
+    "RecBitFoldV25_PH_30p_2b (Packed)": {
+      "real_mb_per_user": 86.4140625,
+      "real_saving_pct": 93.9990234375,
+      "real_ratio": 16.663954434499594,
+      "decode_1layer_ms": 0.7664096196492513,
+      "decode_all_layers_ms": 27.590746307373045,
+      "max_concurrent_users_56gb_hbm": 663
+    }
+  }
+}

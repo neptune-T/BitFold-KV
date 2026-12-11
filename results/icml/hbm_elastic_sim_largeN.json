@@ -1,0 +1,567 @@
+{
+  "oversub_factor": 6.0,
+  "models": {
+    "OpenOneRec-1.7B": {
+      "trace_meta": {
+        "num_requests": 36000.0,
+        "num_users_pool": 360.0,
+        "num_emb_pages_pool": 5500.0,
+        "empirical_user_zipf": 0.85,
+        "empirical_item_zipf": 0.85,
+        "amazon_records_calibrated": 250000.0
+      },
+      "spec": {
+        "fp16_kv_gb": 1.068115234375,
+        "hbm_cache_budget_gb": 64.0,
+        "seq_len": 10000,
+        "active_users_pool": 360,
+        "fp16_working_set_gb": 384.521484375
+      },
+      "tiers_used": {
+        "FP16": {
+          "name": "FP16_Full",
+          "ratio": 1.0,
+          "ndcg_drop_pct": 0.0
+        },
+        "DynKV_50p": {
+          "name": "T2A_DynamicKV_50pct",
+          "ratio": 1.9737659923006199,
+          "ndcg_drop_pct": 1.4535082751271826
+        },
+        "KIVI_3b": {
+          "name": "T1_KIVI_3bit",
+          "ratio": 4.493497061740258,
+          "ndcg_drop_pct": -0.416261761851037
+        },
+        "KIVI_2b": {
+          "name": "T1_KIVI_2bit",
+          "ratio": 6.236757711148437,
+          "ndcg_drop_pct": 0.22741734298118918
+        },
+        "Stack_DynKV_KIVI": {
+          "name": "Stack_DynKV40+KIVI2b",
+          "ratio": 14.696047712931263,
+          "ndcg_drop_pct": -1.0251039141371017
+        },
+        "Our_T0": {
+          "name": "T0_RecBitFoldV2_3b",
+          "ratio": 4.788500882306551,
+          "ndcg_drop_pct": 1.5449328264252382
+        },
+        "Our_T1": {
+          "name": "T1_RecBitFoldV2_2.3b",
+          "ratio": 6.254920978913832,
+          "ndcg_drop_pct": 0.14471704720639395
+        },
+        "Our_T2": {
+          "name": "T2_RecBitFoldV25_PH_50p",
+          "ratio": 7.113290281241538,
+          "ndcg_drop_pct": 5.34624746018083
+        }
+      },
+      "results": {
+        "FP16_LRU_Static": {
+          "kv_hit_rate_pct": 55.2969696969697,
+          "emb_hit_rate_pct": 93.05151515151515,
+          "joint_hit_rate_pct": 85.50060606060606,
+          "avg_kv_compression_ratio": 1.0,
+          "avg_kv_saving_pct": 0.0,
+          "weighted_ndcg_drop_pct": 0.0,
+          "mean_pcie_stall_ms": 19.98636815972222,
+          "p99_pcie_stall_ms": 44.910322265625,
+          "total_pcie_gb": 15792.6640625,
+          "tier_hit_shares_pct": {
+            "FP16_Full": 100.0
+          },
+          "final_kv_budget_gb": 51.2,
+          "final_emb_budget_gb": 12.799999999999997,
+          "phase_kv_hit_pct": {
+            "0": 59.77477477477478,
+            "1": 61.48989898989899,
+            "2": 46.037581699346404
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.31024774774775,
+            "1": 82.96085858585859,
+            "2": 98.3047385620915
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "FP16_LFU_Static": {
+          "kv_hit_rate_pct": 64.36060606060606,
+          "emb_hit_rate_pct": 93.05151515151515,
+          "joint_hit_rate_pct": 87.31333333333333,
+          "avg_kv_compression_ratio": 1.0,
+          "avg_kv_saving_pct": 0.0,
+          "weighted_ndcg_drop_pct": 0.0,
+          "mean_pcie_stall_ms": 15.946675399601483,
+          "p99_pcie_stall_ms": 44.910322265625,
+          "total_pcie_gb": 12597.931396484375,
+          "tier_hit_shares_pct": {
+            "FP16_Full": 100.0
+          },
+          "final_kv_budget_gb": 51.2,
+          "final_emb_budget_gb": 12.799999999999997,
+          "phase_kv_hit_pct": {
+            "0": 67.91666666666667,
+            "1": 69.21717171717172,
+            "2": 57.06699346405229
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.31024774774775,
+            "1": 82.96085858585859,
+            "2": 98.3047385620915
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "DynKV50_LRU_Static": {
+          "kv_hit_rate_pct": 70.86060606060606,
+          "emb_hit_rate_pct": 93.05151515151515,
+          "joint_hit_rate_pct": 88.61333333333333,
+          "avg_kv_compression_ratio": 1.9737659923006186,
+          "avg_kv_saving_pct": 49.33543267535978,
+          "weighted_ndcg_drop_pct": 1.4535082751264965,
+          "mean_pcie_stall_ms": 6.6519270906933485,
+          "p99_pcie_stall_ms": 22.953685917694173,
+          "total_pcie_gb": 5239.583855828688,
+          "tier_hit_shares_pct": {
+            "T2A_DynamicKV_50pct": 100.0
+          },
+          "final_kv_budget_gb": 51.2,
+          "final_emb_budget_gb": 12.799999999999997,
+          "phase_kv_hit_pct": {
+            "0": 74.47072072072072,
+            "1": 77.12962962962963,
+            "2": 62.15686274509804
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.31024774774775,
+            "1": 82.96085858585859,
+            "2": 98.3047385620915
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "KIVI_3b_LRU_Static": {
+          "kv_hit_rate_pct": 91.14848484848486,
+          "emb_hit_rate_pct": 93.05151515151515,
+          "joint_hit_rate_pct": 92.67090909090909,
+          "avg_kv_compression_ratio": 4.493497061740254,
+          "avg_kv_saving_pct": 77.74561802845116,
+          "weighted_ndcg_drop_pct": -0.41626176185117225,
+          "mean_pcie_stall_ms": 0.945268086331028,
+          "p99_pcie_stall_ms": 10.147028923088186,
+          "total_pcie_gb": 730.1569643742115,
+          "tier_hit_shares_pct": {
+            "T1_KIVI_3bit": 100.0
+          },
+          "final_kv_budget_gb": 51.2,
+          "final_emb_budget_gb": 12.799999999999997,
+          "phase_kv_hit_pct": {
+            "0": 93.20945945945945,
+            "1": 96.38047138047138,
+            "2": 84.57516339869281
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.31024774774775,
+            "1": 82.96085858585859,
+            "2": 98.3047385620915
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "KIVI_2b_LRU_Static": {
+          "kv_hit_rate_pct": 97.85454545454546,
+          "emb_hit_rate_pct": 93.05151515151515,
+          "joint_hit_rate_pct": 94.01212121212122,
+          "avg_kv_compression_ratio": 6.2367577111484644,
+          "avg_kv_saving_pct": 83.96602776130844,
+          "weighted_ndcg_drop_pct": 0.22741734298123914,
+          "mean_pcie_stall_ms": 0.21705475443320946,
+          "p99_pcie_stall_ms": 7.215887506538482,
+          "total_pcie_gb": 157.08112551110153,
+          "tier_hit_shares_pct": {
+            "T1_KIVI_2bit": 100.0
+          },
+          "final_kv_budget_gb": 51.2,
+          "final_emb_budget_gb": 12.799999999999997,
+          "phase_kv_hit_pct": {
+            "0": 99.79729729729729,
+            "1": 100.0,
+            "2": 94.36274509803921
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.31024774774775,
+            "1": 82.96085858585859,
+            "2": 98.3047385620915
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "KIVI_3b_DynamicSplit": {
+          "kv_hit_rate_pct": 90.56363636363636,
+          "emb_hit_rate_pct": 94.89393939393939,
+          "joint_hit_rate_pct": 94.02787878787879,
+          "avg_kv_compression_ratio": 4.493497061740254,
+          "avg_kv_saving_pct": 77.74561802845116,
+          "weighted_ndcg_drop_pct": -0.41626176185117225,
+          "mean_pcie_stall_ms": 0.987205373858483,
+          "p99_pcie_stall_ms": 10.147028923088186,
+          "total_pcie_gb": 766.533536095959,
+          "tier_hit_shares_pct": {
+            "T1_KIVI_3bit": 100.0
+          },
+          "final_kv_budget_gb": 55.7,
+          "final_emb_budget_gb": 8.299999999999997,
+          "phase_kv_hit_pct": {
+            "0": 95.67567567567568,
+            "1": 90.94276094276094,
+            "2": 86.48692810457516
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.31024774774775,
+            "1": 88.63846801346801,
+            "2": 97.76143790849673
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "RecBitFold_Elastic_StaticSplit": {
+          "kv_hit_rate_pct": 99.3,
+          "emb_hit_rate_pct": 93.05151515151515,
+          "joint_hit_rate_pct": 94.30121212121212,
+          "avg_kv_compression_ratio": 7.100285789613538,
+          "avg_kv_saving_pct": 85.9160598653251,
+          "weighted_ndcg_drop_pct": 3.002671775934019,
+          "mean_pcie_stall_ms": 0.1126218757760193,
+          "p99_pcie_stall_ms": 0.56828125,
+          "total_pcie_gb": 155.2459368140538,
+          "tier_hit_shares_pct": {
+            "T0_RecBitFoldV2_3b": 59.35454545454545,
+            "T1_RecBitFoldV2_2.3b": 1.6787878787878787,
+            "T2_RecBitFoldV25_PH_50p": 38.96666666666667
+          },
+          "final_kv_budget_gb": 51.2,
+          "final_emb_budget_gb": 12.799999999999997,
+          "phase_kv_hit_pct": {
+            "0": 99.79729729729729,
+            "1": 100.0,
+            "2": 98.25980392156863
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.31024774774775,
+            "1": 82.96085858585859,
+            "2": 98.3047385620915
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "RecBitFold_ElasticHBM_Full": {
+          "kv_hit_rate_pct": 98.36060606060606,
+          "emb_hit_rate_pct": 95.7909090909091,
+          "joint_hit_rate_pct": 96.30484848484849,
+          "avg_kv_compression_ratio": 7.099892456347344,
+          "avg_kv_saving_pct": 85.91527961658075,
+          "weighted_ndcg_drop_pct": 2.984915739494405,
+          "mean_pcie_stall_ms": 0.15581338519121163,
+          "p99_pcie_stall_ms": 7.1951660560258475,
+          "total_pcie_gb": 392.30024292660335,
+          "tier_hit_shares_pct": {
+            "T0_RecBitFoldV2_3b": 52.81818181818182,
+            "T2_RecBitFoldV25_PH_50p": 40.38484848484848,
+            "T1_RecBitFoldV2_2.3b": 6.796969696969697
+          },
+          "final_kv_budget_gb": 51.2,
+          "final_emb_budget_gb": 12.799999999999997,
+          "phase_kv_hit_pct": {
+            "0": 99.62837837837837,
+            "1": 98.65319865319866,
+            "2": 97.15686274509804
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.31024774774775,
+            "1": 91.43097643097643,
+            "2": 97.46936274509804
+          },
+          "pass_all_huawei_kpis": false
+        }
+      }
+    },
+    "OpenOneRec-8B": {
+      "trace_meta": {
+        "num_requests": 36000.0,
+        "num_users_pool": 245.0,
+        "num_emb_pages_pool": 5500.0,
+        "empirical_user_zipf": 0.85,
+        "empirical_item_zipf": 0.85,
+        "amazon_records_calibrated": 250000.0
+      },
+      "spec": {
+        "fp16_kv_gb": 1.373291015625,
+        "hbm_cache_budget_gb": 56.0,
+        "seq_len": 10000,
+        "active_users_pool": 245,
+        "fp16_working_set_gb": 336.456298828125
+      },
+      "tiers_used": {
+        "FP16": {
+          "name": "FP16_Full",
+          "ratio": 1.0,
+          "ndcg_drop_pct": 0.0
+        },
+        "DynKV_50p": {
+          "name": "T2A_DynamicKV_50pct",
+          "ratio": 1.98449037895831,
+          "ndcg_drop_pct": 6.061004749414453
+        },
+        "KIVI_3b": {
+          "name": "T1_KIVI_3bit",
+          "ratio": 4.498363123872202,
+          "ndcg_drop_pct": -2.264685499219842
+        },
+        "KIVI_2b": {
+          "name": "T1_KIVI_2bit",
+          "ratio": 6.246849678450379,
+          "ndcg_drop_pct": -1.4065904939564142
+        },
+        "Stack_DynKV_KIVI": {
+          "name": "Stack_DynKV40+KIVI2b",
+          "ratio": 14.79844868418471,
+          "ndcg_drop_pct": 3.8591850248848876
+        },
+        "Our_T0": {
+          "name": "T0_RecBitFoldV2_3b",
+          "ratio": 4.811691264481086,
+          "ndcg_drop_pct": -1.2528402168391861
+        },
+        "Our_T1": {
+          "name": "T1_RecBitFoldV2_2.3b",
+          "ratio": 6.310971206662813,
+          "ndcg_drop_pct": -2.330004685467928
+        },
+        "Our_T2": {
+          "name": "T2_RecBitFoldV25_PH_50p",
+          "ratio": 7.11825505675971,
+          "ndcg_drop_pct": 1.8220053789582895
+        }
+      },
+      "results": {
+        "FP16_LRU_Static": {
+          "kv_hit_rate_pct": 52.64242424242424,
+          "emb_hit_rate_pct": 93.20227272727273,
+          "joint_hit_rate_pct": 85.09030303030303,
+          "avg_kv_compression_ratio": 1.0,
+          "avg_kv_saving_pct": 0.0,
+          "weighted_ndcg_drop_pct": 0.0,
+          "mean_pcie_stall_ms": 27.18998612807765,
+          "p99_pcie_stall_ms": 57.625979817708334,
+          "total_pcie_gb": 21496.8427734375,
+          "tier_hit_shares_pct": {
+            "FP16_Full": 100.0
+          },
+          "final_kv_budget_gb": 44.800000000000004,
+          "final_emb_budget_gb": 11.199999999999996,
+          "phase_kv_hit_pct": {
+            "0": 57.30855855855856,
+            "1": 58.78787878787879,
+            "2": 43.29248366013072
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.5016891891892,
+            "1": 83.12920875420875,
+            "2": 98.40890522875817
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "FP16_LFU_Static": {
+          "kv_hit_rate_pct": 62.03030303030303,
+          "emb_hit_rate_pct": 93.20227272727273,
+          "joint_hit_rate_pct": 86.96787878787879,
+          "avg_kv_compression_ratio": 1.0,
+          "avg_kv_saving_pct": 0.0,
+          "weighted_ndcg_drop_pct": 0.0,
+          "mean_pcie_stall_ms": 21.812048493726323,
+          "p99_pcie_stall_ms": 57.625979817708334,
+          "total_pcie_gb": 17242.38720703125,
+          "tier_hit_shares_pct": {
+            "FP16_Full": 100.0
+          },
+          "final_kv_budget_gb": 44.800000000000004,
+          "final_emb_budget_gb": 11.199999999999996,
+          "phase_kv_hit_pct": {
+            "0": 65.10135135135135,
+            "1": 66.94444444444444,
+            "2": 55.032679738562095
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.5016891891892,
+            "1": 83.12920875420875,
+            "2": 98.40890522875817
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "DynKV50_LRU_Static": {
+          "kv_hit_rate_pct": 69.3030303030303,
+          "emb_hit_rate_pct": 93.20227272727273,
+          "joint_hit_rate_pct": 88.42242424242424,
+          "avg_kv_compression_ratio": 1.9844903789583124,
+          "avg_kv_saving_pct": 49.609229119824995,
+          "weighted_ndcg_drop_pct": 6.061004749412432,
+          "mean_pcie_stall_ms": 8.932468818260658,
+          "p99_pcie_stall_ms": 29.239351216734292,
+          "total_pcie_gb": 7045.13162406332,
+          "tier_hit_shares_pct": {
+            "T2A_DynamicKV_50pct": 100.0
+          },
+          "final_kv_budget_gb": 44.800000000000004,
+          "final_emb_budget_gb": 11.199999999999996,
+          "phase_kv_hit_pct": {
+            "0": 73.04054054054055,
+            "1": 76.11952861952862,
+            "2": 59.97549019607843
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.5016891891892,
+            "1": 83.12920875420875,
+            "2": 98.40890522875817
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "KIVI_3b_LRU_Static": {
+          "kv_hit_rate_pct": 90.88181818181818,
+          "emb_hit_rate_pct": 93.20227272727273,
+          "joint_hit_rate_pct": 92.73818181818181,
+          "avg_kv_compression_ratio": 4.498363123872186,
+          "avg_kv_saving_pct": 77.76969149748851,
+          "weighted_ndcg_drop_pct": -2.264685499219921,
+          "mean_pcie_stall_ms": 1.2273244077611432,
+          "p99_pcie_stall_ms": 12.80028455877957,
+          "total_pcie_gb": 953.6588509468928,
+          "tier_hit_shares_pct": {
+            "T1_KIVI_3bit": 100.0
+          },
+          "final_kv_budget_gb": 44.800000000000004,
+          "final_emb_budget_gb": 11.199999999999996,
+          "phase_kv_hit_pct": {
+            "0": 92.80405405405405,
+            "1": 96.6919191919192,
+            "2": 83.84803921568627
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.5016891891892,
+            "1": 83.12920875420875,
+            "2": 98.40890522875817
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "KIVI_2b_LRU_Static": {
+          "kv_hit_rate_pct": 97.7969696969697,
+          "emb_hit_rate_pct": 93.20227272727273,
+          "joint_hit_rate_pct": 94.12121212121212,
+          "avg_kv_compression_ratio": 6.246849678450363,
+          "avg_kv_saving_pct": 83.99193110969709,
+          "weighted_ndcg_drop_pct": -1.4065904939562035,
+          "mean_pcie_stall_ms": 0.2644099881082625,
+          "p99_pcie_stall_ms": 9.239890493566248,
+          "total_pcie_gb": 194.8725505817416,
+          "tier_hit_shares_pct": {
+            "T1_KIVI_2bit": 100.0
+          },
+          "final_kv_budget_gb": 44.800000000000004,
+          "final_emb_budget_gb": 11.199999999999996,
+          "phase_kv_hit_pct": {
+            "0": 99.96621621621621,
+            "1": 100.0,
+            "2": 94.08496732026144
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.5016891891892,
+            "1": 83.12920875420875,
+            "2": 98.40890522875817
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "KIVI_3b_DynamicSplit": {
+          "kv_hit_rate_pct": 90.16060606060606,
+          "emb_hit_rate_pct": 95.35378787878788,
+          "joint_hit_rate_pct": 94.31515151515151,
+          "avg_kv_compression_ratio": 4.498363123872186,
+          "avg_kv_saving_pct": 77.76969149748851,
+          "weighted_ndcg_drop_pct": -2.264685499219921,
+          "mean_pcie_stall_ms": 1.3005191999325434,
+          "p99_pcie_stall_ms": 12.963044975446236,
+          "total_pcie_gb": 1015.2233663466516,
+          "tier_hit_shares_pct": {
+            "T1_KIVI_3bit": 100.0
+          },
+          "final_kv_budget_gb": 47.800000000000004,
+          "final_emb_budget_gb": 8.199999999999996,
+          "phase_kv_hit_pct": {
+            "0": 94.87612612612612,
+            "1": 91.45622895622895,
+            "2": 85.48202614379085
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.5016891891892,
+            "1": 89.36658249158249,
+            "2": 98.15563725490196
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "RecBitFold_Elastic_StaticSplit": {
+          "kv_hit_rate_pct": 99.36363636363636,
+          "emb_hit_rate_pct": 93.20227272727273,
+          "joint_hit_rate_pct": 94.43454545454546,
+          "avg_kv_compression_ratio": 7.118255056759372,
+          "avg_kv_saving_pct": 85.95161325316073,
+          "weighted_ndcg_drop_pct": 0.13069975729081784,
+          "mean_pcie_stall_ms": 0.11909824399777869,
+          "p99_pcie_stall_ms": 0.56828125,
+          "total_pcie_gb": 91.29523707708852,
+          "tier_hit_shares_pct": {
+            "T0_RecBitFoldV2_3b": 53.596969696969694,
+            "T2_RecBitFoldV25_PH_50p": 45.36060606060606,
+            "T1_RecBitFoldV2_2.3b": 1.0424242424242425
+          },
+          "final_kv_budget_gb": 44.800000000000004,
+          "final_emb_budget_gb": 11.199999999999996,
+          "phase_kv_hit_pct": {
+            "0": 99.96621621621621,
+            "1": 100.0,
+            "2": 98.30882352941177
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.5016891891892,
+            "1": 83.12920875420875,
+            "2": 98.40890522875817
+          },
+          "pass_all_huawei_kpis": false
+        },
+        "RecBitFold_ElasticHBM_Full": {
+          "kv_hit_rate_pct": 98.9030303030303,
+          "emb_hit_rate_pct": 96.61666666666666,
+          "joint_hit_rate_pct": 97.0739393939394,
+          "avg_kv_compression_ratio": 6.770970316382085,
+          "avg_kv_saving_pct": 85.2310680260916,
+          "weighted_ndcg_drop_pct": -0.04346150986164581,
+          "mean_pcie_stall_ms": 0.130751764671195,
+          "p99_pcie_stall_ms": 9.146823015127126,
+          "total_pcie_gb": 315.70753817980545,
+          "tier_hit_shares_pct": {
+            "T2_RecBitFoldV25_PH_50p": 41.18484848484849,
+            "T0_RecBitFoldV2_3b": 53.52424242424242,
+            "T1_RecBitFoldV2_2.3b": 5.290909090909091
+          },
+          "final_kv_budget_gb": 49.300000000000004,
+          "final_emb_budget_gb": 6.699999999999996,
+          "phase_kv_hit_pct": {
+            "0": 99.87612612612612,
+            "1": 99.1919191919192,
+            "2": 97.91666666666667
+          },
+          "phase_emb_hit_pct": {
+            "0": 99.5016891891892,
+            "1": 93.03872053872054,
+            "2": 97.99632352941177
+          },
+          "pass_all_huawei_kpis": true
+        }
+      }
+    }
+  }
+}

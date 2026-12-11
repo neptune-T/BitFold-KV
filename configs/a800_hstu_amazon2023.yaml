@@ -1,0 +1,40 @@
+# A800 (80GB) Config: 1B-scale HSTU on Multi-Domain Amazon Reviews 2023 (8K-10K sequences)
+backbone: hstu
+dataset: amazon2023
+categories:
+  - raw_review_Books
+  - raw_review_Electronics
+  - raw_review_Clothing_Shoes_and_Jewelry
+  - raw_review_Home_and_Kitchen
+seq_len: 8192
+eval_future_steps: 4
+model:
+  d_model: 1024
+  num_layers: 24
+  num_heads: 16
+  num_kv_heads: 4
+  head_dim: 64
+train:
+  batch_size: 4
+  epochs: 5
+  lr: 5.0e-4
+compression:
+  track1:
+    base_bits: 3
+    res_bits: 3
+    res_ratio: 0.30
+    ipw_gamma: 0.75
+    use_ipw_geometry: true
+    use_curv_debias: true
+  track2a:
+    keep_ratio: 0.50
+    recent_ratio: 0.22
+    anchor_ratio: 0.30
+    use_layer_adaptive: true
+  joint_synergy:
+    mode: coupled_synergy
+    keep_ratio: 0.50
+    base_bits: 3
+    res_bits: 3
+    retained_res_ratio: 0.40
+    use_unified_signed_curv: true
