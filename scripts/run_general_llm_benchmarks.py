@@ -364,9 +364,9 @@ def run_longbench_mode(args: argparse.Namespace) -> None:
         eval_items = []
         for idx, r in enumerate(chosen):
             raw_prompt = tpl.format(context=r.get("context", ""), input=r.get("input", ""))
-            # Middle-truncate raw user prompt BEFORE wrapping in chat template so assistant suffix stays intact!
+            # Middle-truncate raw user prompt with generous margin so word-level IDF BPE NEVER clips the question/suffix!
             raw_ids_u = wrapper.tokenizer.encode(raw_prompt, add_special_tokens=False)
-            budget_u = args.max_prompt_tokens - 64
+            budget_u = max(512, args.max_prompt_tokens - 512)
             if len(raw_ids_u) > budget_u:
                 half = budget_u // 2
                 raw_prompt = wrapper.tokenizer.decode(
@@ -374,7 +374,7 @@ def run_longbench_mode(args: argparse.Namespace) -> None:
                 )
             chat_prompt = _format_chat_prompt(wrapper.tokenizer, raw_prompt) if task != "lcc" else raw_prompt
             ids, rarity, spans = tokenize_with_idf_rarity(
-                wrapper.tokenizer, chat_prompt, max_tokens=args.max_prompt_tokens, middle_truncate=False
+                wrapper.tokenizer, chat_prompt, max_tokens=args.max_prompt_tokens + 1024, middle_truncate=False
             )
             item = {
                 "prompt_ids": ids,

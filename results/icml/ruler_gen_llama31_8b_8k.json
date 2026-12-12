@@ -1,0 +1,119 @@
+{
+  "mode": "ruler_gen",
+  "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "num_layers": 32,
+  "target_tokens": 8192,
+  "samples_per_task": 16,
+  "results": {
+    "FP16_Full": {
+      "memory_saving_pct": 0.0,
+      "compression_ratio": 1.0,
+      "avg_em": 99.47916666666667,
+      "mk_niah_em": 100.0,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 98.4375,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 96.875
+    },
+    "T1_KIVI_2bit": {
+      "memory_saving_pct": 83.99807994713886,
+      "compression_ratio": 6.249250069345274,
+      "avg_em": 86.45833333333333,
+      "mk_niah_em": 100.0,
+      "vt_em": 81.25,
+      "zipf_ht_all_em": 78.125,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 56.25
+    },
+    "SOTA25_MiKV_25p4b_2b(~2.5b)": {
+      "memory_saving_pct": 81.22050620899445,
+      "compression_ratio": 5.3249571640687705,
+      "avg_em": 97.91666666666667,
+      "mk_niah_em": 100.0,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 93.75,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 87.5
+    },
+    "T2A_PyramidKV_50pct": {
+      "memory_saving_pct": 49.609375,
+      "compression_ratio": 1.9844961240310077,
+      "avg_em": 85.41666666666667,
+      "mk_niah_em": 90.625,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 65.625,
+      "zipf_ht_head_em": 96.875,
+      "zipf_ht_tail_em": 34.375
+    },
+    "T2A_DynamicKV_50pct": {
+      "memory_saving_pct": 49.43674602862952,
+      "compression_ratio": 1.9777208179011025,
+      "avg_em": 82.29166666666667,
+      "mk_niah_em": 93.75,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 53.125,
+      "zipf_ht_head_em": 96.875,
+      "zipf_ht_tail_em": 9.375
+    },
+    "SOTA26_KeepKV_50pct": {
+      "memory_saving_pct": 49.41461743264674,
+      "compression_ratio": 1.9768556631325727,
+      "avg_em": 83.33333333333333,
+      "mk_niah_em": 87.5,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 62.5,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 25.0
+    },
+    "SOTA26_CriticalKV_50pct": {
+      "memory_saving_pct": 49.60992779004966,
+      "compression_ratio": 1.9845178943850248,
+      "avg_em": 84.375,
+      "mk_niah_em": 96.875,
+      "vt_em": 93.75,
+      "zipf_ht_all_em": 62.5,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 25.0
+    },
+    "SOTA26_ExpAttn_50pct": {
+      "memory_saving_pct": 49.60992779004966,
+      "compression_ratio": 1.9845178943850248,
+      "avg_em": 14.0625,
+      "mk_niah_em": 0.0,
+      "vt_em": 0.0,
+      "zipf_ht_all_em": 42.1875,
+      "zipf_ht_head_em": 84.375,
+      "zipf_ht_tail_em": 0.0
+    },
+    "SOTA26_ThinKV_Hyb_55p": {
+      "memory_saving_pct": 88.45559672906381,
+      "compression_ratio": 8.662206062374548,
+      "avg_em": 85.41666666666667,
+      "mk_niah_em": 93.75,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 62.5,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 25.0
+    },
+    "RecBitFoldV2_Quant_2.3b": {
+      "memory_saving_pct": 84.201479006349,
+      "compression_ratio": 6.329706435190189,
+      "avg_em": 97.39583333333333,
+      "mk_niah_em": 100.0,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 92.1875,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 84.375
+    },
+    "RecBitFoldV26_Bal_50p_3b": {
+      "memory_saving_pct": 86.06388396179447,
+      "compression_ratio": 7.1756004130456725,
+      "avg_em": 94.79166666666667,
+      "mk_niah_em": 100.0,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 84.375,
+      "zipf_ht_head_em": 81.25,
+      "zipf_ht_tail_em": 87.5
+    }
+  }
+}
