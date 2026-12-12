@@ -74,6 +74,7 @@ class RecBitFoldConfig:
     recent_ratio: float = 0.22
     anchor_ratio: float = 0.32
     fp16_pin_sink_recent: bool = True     # Pin 4 BOS sink + 16 immediate-suffix tokens at FP16 (~0.25% at 8K!)
+    fp16_recent_pin: int = 16             # Number of recent suffix tokens pinned at FP16 (use 32 for chat LLMs)
     w_tail: float = 0.50
     w_mult: float = 0.35
     w_recent: float = 0.15
@@ -256,7 +257,7 @@ class RecBitFoldCompressor(BaseKVCompressor):
 
             pin_mask = torch.zeros((B, H, M), device=device, dtype=torch.bool)
             if self.cfg.fp16_pin_sink_recent and T >= 64:
-                pin_mask = (pos_3d < 4) | (pos_3d >= T - 16)
+                pin_mask = (pos_3d < 4) | (pos_3d >= T - self.cfg.fp16_recent_pin)
         else:
             # Shared-head priority tensors [B, M]
             if self.cfg.attn_anchor_weight > 0.0 and meta.last_window_attn is not None:
@@ -282,7 +283,7 @@ class RecBitFoldCompressor(BaseKVCompressor):
 
             pin_mask = torch.zeros((B, M), device=device, dtype=torch.bool)
             if self.cfg.fp16_pin_sink_recent and T >= 64:
-                pin_mask = (folded.positions < 4) | (folded.positions >= T - 16)
+                pin_mask = (folded.positions < 4) | (folded.positions >= T - self.cfg.fp16_recent_pin)
 
         # Convert fold_var back to original Key space scale for exact curvature cancellation
         fvar_orig = folded.key_fold_var

@@ -26,6 +26,8 @@ venv/
 # Local docs / scratch reports (excluded per user request)
 README*.md
 A800_GUIDE.md
+PAPER_OUTLINE*.md
+figures/
 
 # Legacy local prototype / scratch results (keep results/icml/ only)
 results/a800/

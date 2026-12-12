@@ -315,8 +315,23 @@ def build_llm_suite(num_layers: int, query_agnostic: bool = False) -> List[Tuple
                     use_calibrated_slots=False, use_user_entropy_tilt=False, update_interval=upd_m,
                     use_channel_whitening=True, whiten_k_power=1.0, whiten_v_power=0.5,
                     attn_anchor_weight=0.55 if not query_agnostic else 0.35,
+                    fp16_recent_pin=32, use_calibrated_curv=False,
                 ),
                 name="RecBitFoldV2_Quant_2.3b",
+            ),
+            True, False,
+        ),
+        (
+            RecBitFoldCompressor(
+                RecBitFoldConfig(
+                    target_keep_ratio=1.00, base_bits=2, res_bits=3, target_res_ratio=0.25,
+                    min_res_ratio=0.10, max_res_ratio=0.50,
+                    use_calibrated_slots=False, use_user_entropy_tilt=False, update_interval=upd_m,
+                    use_channel_whitening=True, whiten_k_power=1.0, whiten_v_power=0.5,
+                    attn_anchor_weight=0.55 if not query_agnostic else 0.35,
+                    fp16_recent_pin=32, use_calibrated_curv=False,
+                ),
+                name="RecBitFoldV2_Quant_2.6b_IsoMiKV",
             ),
             True, False,
         ),
@@ -328,6 +343,7 @@ def build_llm_suite(num_layers: int, query_agnostic: bool = False) -> List[Tuple
                     attn_anchor_weight=0.60 if not query_agnostic else 0.15,
                     use_span_local_fold=True,
                     use_entropy_multiplicity=True, multiplicity_power=0.30, per_head_selection=True,
+                    fp16_recent_pin=32,
                 ),
                 name="RecBitFoldV26_Bal_50p_3b",
             ),
@@ -668,9 +684,95 @@ def run_ruler_gen_mode(args: argparse.Namespace) -> None:
     print(f"\n[Saved Official RULER Gen Results] {out_p}")
 
 
+def run_depth_profile_mode(args: argparse.Namespace) -> None:
+    """Measure per-layer geometric outlier ratio, attn entropy, M_l*, r_l*, and curvature cancel% on any HF LLM."""
+    from scipy import stats as sp_stats
+    from scripts.run_8b_36L_depth_heatmap import _extract_fp16_cache_and_meta
+
+    wrapper = HFGenRecWrapper(args.model, dtype=torch.bfloat16)
+    L = wrapper.num_layers
+    lb_root = Path(args.longbench_dir)
+    if (lb_root / "data").is_dir():
+        lb_root = lb_root / "data"
+    rows = [json.loads(ln) for ln in (lb_root / "qasper.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+    random.Random(args.seed).shuffle(rows)
+
+    recs = []
+    for r in rows[:12]:
+        rp = LONGBENCH_PROMPTS["qasper"].format(context=r.get("context", ""), input=r.get("input", ""))
+        raw_u = wrapper.tokenizer.encode(rp, add_special_tokens=False)
+        if len(raw_u) > 3584:
+            rp = wrapper.tokenizer.decode(raw_u[:1792] + raw_u[-1792:], skip_special_tokens=True)
+        cp = _format_chat_prompt(wrapper.tokenizer, rp)
+        ids, rar, spn = tokenize_with_idf_rarity(wrapper.tokenizer, cp, max_tokens=4600, middle_truncate=False)
+        recs.append({"prompt_ids": ids, "token_rarity": rar, "token_span_ids": spn})
+
+    calib_batches = [(r["prompt_ids"], None, None, r["token_rarity"], r["token_span_ids"]) for r in recs[:4]]
+    calib_pre, _ = wrapper.extract_calibration_kv(calib_batches, pre_rope=True)
+    upd_m = max(2, L // 6)
+    rbf = RecBitFoldCompressor(
+        RecBitFoldConfig(
+            target_keep_ratio=0.50, base_bits=3, res_bits=3, target_res_ratio=0.35, update_interval=upd_m,
+            use_channel_whitening=True, whiten_k_power=1.0, whiten_v_power=0.5,
+            attn_anchor_weight=0.50, use_span_local_fold=True,
+            use_entropy_multiplicity=True, multiplicity_power=0.30, per_head_selection=True,
+            slot_sens_exp=0.45, bit_sens_exp=0.75, fp16_recent_pin=32,
+        ),
+        name="RecBitFoldV26_DepthProbe",
+    )
+    rbf.calibrate(calib_pre)
+
+    eval_recs = recs[4:]
+    live_r = np.zeros(L); live_qs = np.zeros(L); live_cancel = np.zeros(L)
+    g_out = np.zeros(L); g_ent = np.zeros(L)
+    for r in eval_recs:
+        _, _, gstats = _extract_fp16_cache_and_meta(wrapper, r)
+        _, clayers, _ = wrapper.prefill_and_compress(
+            r["prompt_ids"], rbf, token_rarity=r["token_rarity"], token_span_ids=r["token_span_ids"],
+            collect_attn_weights=True, pre_rope=True,
+        )
+        for l_idx in range(L):
+            g_out[l_idx] += gstats[l_idx]["k_channel_outlier_ratio"]
+            g_ent[l_idx] += gstats[l_idx]["attn_entropy"]
+            live_r[l_idx] += float(rbf._last_res_ratios.get(l_idx, 0.35))
+            live_qs[l_idx] += float(rbf._layer_quant_sens.get(l_idx, 0.0))
+            fv = float(clayers[l_idx].key_fold_var.mean().item()) if clayers[l_idx].key_fold_var is not None else 0.0
+            qv = float(clayers[l_idx].key_quant_var.mean().item()) if clayers[l_idx].key_quant_var is not None else 0.0
+            if (fv + qv) > 1e-9:
+                live_cancel[l_idx] += 100.0 * (1.0 - abs(fv - qv) / (fv + qv))
+    n_e = float(len(eval_recs))
+    g_out /= n_e; g_ent /= n_e; live_r /= n_e; live_qs /= n_e; live_cancel /= n_e
+    m_star = np.array([float(rbf._calib_slot_ratio.get(l, 0.50)) for l in range(L)])
+    ls = np.arange(L, dtype=np.float64)
+    def _sp(x, y):
+        r, pv = sp_stats.spearmanr(x, y)
+        return {"rho": float(r), "p_value": float(pv)}
+    corrs = {
+        "depth_vs_m_star": _sp(ls, m_star),
+        "depth_vs_r_star": _sp(ls, live_r),
+        "depth_vs_attn_entropy": _sp(ls, g_ent),
+        "depth_vs_k_outlier_ratio": _sp(ls, g_out),
+    }
+    print(f"\n[Depth Profile {args.model} (L={L})]")
+    for k_c, v_c in corrs.items():
+        print(f"  {k_c:28s}: rho={v_c['rho']:+.4f} (p={v_c['p_value']:.2e})")
+    layer_rows = [
+        {
+            "layer": l, "recbitfold_slot_ratio": float(m_star[l]), "recbitfold_res_ratio": float(live_r[l]),
+            "recbitfold_quant_sens": float(live_qs[l]), "k_channel_outlier_ratio": float(g_out[l]),
+            "attn_entropy": float(g_ent[l]), "curvature_cancel_pct": float(live_cancel[l]),
+        }
+        for l in range(L)
+    ]
+    out_p = Path(args.out_json)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(json.dumps({"model": args.model, "num_layers": L, "spearman_correlations": corrs, "layers": layer_rows}, indent=2))
+    print(f"[Saved Depth Profile] {out_p}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="General-Purpose LLM LongBench & RULER Benchmark (Qwen3-8B / Llama-3.1-8B)")
-    p.add_argument("--mode", type=str, required=True, choices=["longbench", "ruler_gen"])
+    p.add_argument("--mode", type=str, required=True, choices=["longbench", "ruler_gen", "depth_profile"])
     p.add_argument("--model", type=str, default="Qwen/Qwen3-8B")
     p.add_argument("--longbench_dir", type=str, default="/workspace/kvinfra_data/longbench")
     p.add_argument(
@@ -686,6 +788,8 @@ def main() -> None:
 
     if args.mode == "longbench":
         run_longbench_mode(args)
+    elif args.mode == "depth_profile":
+        run_depth_profile_mode(args)
     else:
         run_ruler_gen_mode(args)
 
