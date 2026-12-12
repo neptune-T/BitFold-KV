@@ -31,6 +31,14 @@ from .track2a_fold import (
 from .joint_synergy import BaselineStackCompressor, JointBitFoldCompressor, JointSynergyConfig
 from .dynamic_bitfold import DynamicBitFoldCompressor, DynamicBitFoldConfig
 from .rec_bitfold import RecBitFoldCompressor, RecBitFoldConfig
+from .sota_2025_2026 import (
+    CriticalKVCompressor,
+    ExpectedAttentionCompressor,
+    KeepKVCompressor,
+    MiKVCompressor,
+    PolarQuantCompressor,
+    ThinKVHybridCompressor,
+)
 
 __all__ = [
     "BaseKVCompressor",
@@ -64,4 +72,10 @@ __all__ = [
     "DynamicBitFoldCompressor",
     "RecBitFoldConfig",
     "RecBitFoldCompressor",
+    "MiKVCompressor",
+    "PolarQuantCompressor",
+    "KeepKVCompressor",
+    "ExpectedAttentionCompressor",
+    "CriticalKVCompressor",
+    "ThinKVHybridCompressor",
 ]

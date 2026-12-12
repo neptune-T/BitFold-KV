@@ -24,8 +24,7 @@ venv/
 *.log
 
 # Local docs / scratch reports (excluded per user request)
-README.md
-README_HUAWEI.md
+README*.md
 A800_GUIDE.md
 
 # Legacy local prototype / scratch results (keep results/icml/ only)

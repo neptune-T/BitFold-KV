@@ -1,0 +1,311 @@
+{
+  "ckpt": "/workspace/kvinfra_ckpts/hstu_ml20m_12L_512.pt",
+  "backbone": "hstu",
+  "num_layers": 12,
+  "seq_len": 512,
+  "depth_profile_2d": {
+    "fp16_ndcg": 0.15273934602737427,
+    "layers": [
+      {
+        "layer": 0,
+        "quant_2b_ndcg_drop_pct": -0.1711972608438265,
+        "fold_35p_ndcg_drop_pct": -2.479950564693404,
+        "recbitfold_slot_ratio": 0.46026158170817194,
+        "recbitfold_res_ratio": 0.605167314016657,
+        "recbitfold_quant_sens": 0.15399903814088695,
+        "recbitfold_curv_lambda": 0.0
+      },
+      {
+        "layer": 1,
+        "quant_2b_ndcg_drop_pct": -1.5169220707102833,
+        "fold_35p_ndcg_drop_pct": -2.358547629091593,
+        "recbitfold_slot_ratio": 0.41168394839062,
+        "recbitfold_res_ratio": 0.48934115179241194,
+        "recbitfold_quant_sens": 0.11601114432308923,
+        "recbitfold_curv_lambda": 0.75
+      },
+      {
+        "layer": 2,
+        "quant_2b_ndcg_drop_pct": -2.2491932812001836,
+        "fold_35p_ndcg_drop_pct": -1.404036072008214,
+        "recbitfold_slot_ratio": 0.41768168839710007,
+        "recbitfold_res_ratio": 0.4639843946710955,
+        "recbitfold_quant_sens": 0.10806587051177599,
+        "recbitfold_curv_lambda": 1.25
+      },
+      {
+        "layer": 3,
+        "quant_2b_ndcg_drop_pct": -1.071846265093905,
+        "fold_35p_ndcg_drop_pct": -1.8676384104683592,
+        "recbitfold_slot_ratio": 0.4251118485722282,
+        "recbitfold_res_ratio": 0.5897463073158922,
+        "recbitfold_quant_sens": 0.14878907065550126,
+        "recbitfold_curv_lambda": 1.25
+      },
+      {
+        "layer": 4,
+        "quant_2b_ndcg_drop_pct": -0.7138422370607924,
+        "fold_35p_ndcg_drop_pct": -1.5112636246600542,
+        "recbitfold_slot_ratio": 0.42181471629274003,
+        "recbitfold_res_ratio": 0.6255664676980235,
+        "recbitfold_quant_sens": 0.16095902735596898,
+        "recbitfold_curv_lambda": 1.25
+      },
+      {
+        "layer": 5,
+        "quant_2b_ndcg_drop_pct": -0.9169511824396176,
+        "fold_35p_ndcg_drop_pct": -2.4392682887805504,
+        "recbitfold_slot_ratio": 0.4157265784723345,
+        "recbitfold_res_ratio": 0.583414893601308,
+        "recbitfold_quant_sens": 0.14666305928220194,
+        "recbitfold_curv_lambda": 0.5
+      },
+      {
+        "layer": 6,
+        "quant_2b_ndcg_drop_pct": -2.16097030252394,
+        "fold_35p_ndcg_drop_pct": -1.8309950943223932,
+        "recbitfold_slot_ratio": 0.4128515954660832,
+        "recbitfold_res_ratio": 0.5537357408278044,
+        "recbitfold_quant_sens": 0.136800430914141,
+        "recbitfold_curv_lambda": 1.0
+      },
+      {
+        "layer": 7,
+        "quant_2b_ndcg_drop_pct": -0.49671400379545144,
+        "fold_35p_ndcg_drop_pct": -2.052825691374304,
+        "recbitfold_slot_ratio": 0.4015224052376316,
+        "recbitfold_res_ratio": 0.521781372630651,
+        "recbitfold_quant_sens": 0.12637722612241334,
+        "recbitfold_curv_lambda": 1.25
+      },
+      {
+        "layer": 8,
+        "quant_2b_ndcg_drop_pct": -1.1928394511541474,
+        "fold_35p_ndcg_drop_pct": -2.565490659466522,
+        "recbitfold_slot_ratio": 0.38587541591031904,
+        "recbitfold_res_ratio": 0.5187783564567724,
+        "recbitfold_quant_sens": 0.12540836988943657,
+        "recbitfold_curv_lambda": 1.25
+      },
+      {
+        "layer": 9,
+        "quant_2b_ndcg_drop_pct": -2.013723877978928,
+        "fold_35p_ndcg_drop_pct": -1.9492858845965781,
+        "recbitfold_slot_ratio": 0.3672490527071375,
+        "recbitfold_res_ratio": 0.5233853941931086,
+        "recbitfold_quant_sens": 0.12689549065679795,
+        "recbitfold_curv_lambda": 1.0
+      },
+      {
+        "layer": 10,
+        "quant_2b_ndcg_drop_pct": -1.3926313764345624,
+        "fold_35p_ndcg_drop_pct": -2.3481673073718627,
+        "recbitfold_slot_ratio": 0.33583579584717266,
+        "recbitfold_res_ratio": 0.4491458994508991,
+        "recbitfold_quant_sens": 0.10348259470313895,
+        "recbitfold_curv_lambda": 1.25
+      },
+      {
+        "layer": 11,
+        "quant_2b_ndcg_drop_pct": -1.9758122894423933,
+        "fold_35p_ndcg_drop_pct": -2.0751082616824474,
+        "recbitfold_slot_ratio": 0.3443853729984609,
+        "recbitfold_res_ratio": 0.43275840212271005,
+        "recbitfold_quant_sens": 0.0984792507193297,
+        "recbitfold_curv_lambda": 0.0
+      }
+    ]
+  },
+  "curvature_sweep": {
+    "sweep": [
+      {
+        "curv_damp": 0.0,
+        "NDCG@100": 0.1467619389295578,
+        "dAll_pct": 3.913469091811604,
+        "Tail_NDCG@100": 0.03800458088517189,
+        "cancellation_pct": 37.544355251372444,
+        "fold_var": 0.03113013117884596,
+        "quant_var": 0.014192509658945104
+      },
+      {
+        "curv_damp": 0.25,
+        "NDCG@100": 0.14598217606544495,
+        "dAll_pct": 4.423987752781321,
+        "Tail_NDCG@100": 0.0357433445751667,
+        "cancellation_pct": 37.54435398840597,
+        "fold_var": 0.03113013117884596,
+        "quant_var": 0.014192509736555317
+      },
+      {
+        "curv_damp": 0.5,
+        "NDCG@100": 0.14590997993946075,
+        "dAll_pct": 4.471255289183666,
+        "Tail_NDCG@100": 0.03575301542878151,
+        "cancellation_pct": 37.5443542239361,
+        "fold_var": 0.03113013117884596,
+        "quant_var": 0.014192509658945104
+      },
+      {
+        "curv_damp": 0.75,
+        "NDCG@100": 0.14603418111801147,
+        "dAll_pct": 4.389939517065288,
+        "Tail_NDCG@100": 0.035719502717256546,
+        "cancellation_pct": 37.54435287565373,
+        "fold_var": 0.031130130868405104,
+        "quant_var": 0.014192509736555317
+      },
+      {
+        "curv_damp": 1.0,
+        "NDCG@100": 0.1455712914466858,
+        "dAll_pct": 4.692998082762383,
+        "Tail_NDCG@100": 0.03569914400577545,
+        "cancellation_pct": 37.544353881457305,
+        "fold_var": 0.03113013117884596,
+        "quant_var": 0.014192509658945104
+      },
+      {
+        "curv_damp": 1.25,
+        "NDCG@100": 0.1460663229227066,
+        "dAll_pct": 4.368895951323315,
+        "Tail_NDCG@100": 0.03570140153169632,
+        "cancellation_pct": 37.544353111183845,
+        "fold_var": 0.031130130868405104,
+        "quant_var": 0.014192509658945104
+      }
+    ],
+    "calibrated_recbitfold": {
+      "NDCG@100": 0.14920265972614288,
+      "dAll_pct": 2.3155044153439883,
+      "Tail_NDCG@100": 0.030593428760766983,
+      "cancellation_pct": 18.68280593670071
+    }
+  },
+  "length_scaling": {
+    "128": {
+      "FP16_Full": {
+        "NDCG@100": 0.13969871401786804,
+        "dAll_pct": 0.0,
+        "Tail_NDCG@100": 0.032726842910051346
+      },
+      "T2A_PyramidKV_50pct": {
+        "NDCG@100": 0.14184248447418213,
+        "dAll_pct": -1.5345670655492862,
+        "Tail_NDCG@100": 0.037308771163225174
+      },
+      "T2A_DynamicKV_50pct": {
+        "NDCG@100": 0.13890627026557922,
+        "dAll_pct": 0.5672520021819681,
+        "Tail_NDCG@100": 0.03657075762748718
+      },
+      "T1_TurboQuant_2bit": {
+        "NDCG@100": 0.13099254667758942,
+        "dAll_pct": 6.232102708665644,
+        "Tail_NDCG@100": 0.022679049521684647
+      },
+      "Stack_DynKV40+TurboQ2b": {
+        "NDCG@100": 0.1278177797794342,
+        "dAll_pct": 8.504684042341447,
+        "Tail_NDCG@100": 0.02964935079216957
+      },
+      "Stack_PyrKV40+KIVI2b": {
+        "NDCG@100": 0.1364649385213852,
+        "dAll_pct": 2.3148212345528365,
+        "Tail_NDCG@100": 0.03878175467252731
+      },
+      "RecBitFold_50p_3b": {
+        "NDCG@100": 0.14248579740524292,
+        "dAll_pct": -1.9950673182420264,
+        "Tail_NDCG@100": 0.03440406173467636
+      },
+      "RecBitFold_30p_2b": {
+        "NDCG@100": 0.1413099467754364,
+        "dAll_pct": -1.1533626267757024,
+        "Tail_NDCG@100": 0.028920743614435196
+      }
+    },
+    "256": {
+      "FP16_Full": {
+        "NDCG@100": 0.14898493885993958,
+        "dAll_pct": 0.0,
+        "Tail_NDCG@100": 0.028712967410683632
+      },
+      "T2A_PyramidKV_50pct": {
+        "NDCG@100": 0.14632202684879303,
+        "dAll_pct": 1.7873699392191202,
+        "Tail_NDCG@100": 0.037242162972688675
+      },
+      "T2A_DynamicKV_50pct": {
+        "NDCG@100": 0.14047792553901672,
+        "dAll_pct": 5.709982086793536,
+        "Tail_NDCG@100": 0.03763376921415329
+      },
+      "T1_TurboQuant_2bit": {
+        "NDCG@100": 0.14195747673511505,
+        "dAll_pct": 4.716894324084011,
+        "Tail_NDCG@100": 0.027149531990289688
+      },
+      "Stack_DynKV40+TurboQ2b": {
+        "NDCG@100": 0.13180260360240936,
+        "dAll_pct": 11.532934395256751,
+        "Tail_NDCG@100": 0.030350804328918457
+      },
+      "Stack_PyrKV40+KIVI2b": {
+        "NDCG@100": 0.13980476558208466,
+        "dAll_pct": 6.161812964520649,
+        "Tail_NDCG@100": 0.03821440413594246
+      },
+      "RecBitFold_50p_3b": {
+        "NDCG@100": 0.14730750024318695,
+        "dAll_pct": 1.1259115381653317,
+        "Tail_NDCG@100": 0.02676602266728878
+      },
+      "RecBitFold_30p_2b": {
+        "NDCG@100": 0.14774543046951294,
+        "dAll_pct": 0.8319689224371162,
+        "Tail_NDCG@100": 0.029249845072627068
+      }
+    },
+    "512": {
+      "FP16_Full": {
+        "NDCG@100": 0.1501649022102356,
+        "dAll_pct": 0.0,
+        "Tail_NDCG@100": 0.03622183948755264
+      },
+      "T2A_PyramidKV_50pct": {
+        "NDCG@100": 0.14967256784439087,
+        "dAll_pct": 0.3278624755839703,
+        "Tail_NDCG@100": 0.037357378751039505
+      },
+      "T2A_DynamicKV_50pct": {
+        "NDCG@100": 0.14414915442466736,
+        "dAll_pct": 4.006094431537671,
+        "Tail_NDCG@100": 0.03075093775987625
+      },
+      "T1_TurboQuant_2bit": {
+        "NDCG@100": 0.1384744793176651,
+        "dAll_pct": 7.785056774587404,
+        "Tail_NDCG@100": 0.029357073828577995
+      },
+      "Stack_DynKV40+TurboQ2b": {
+        "NDCG@100": 0.1336081326007843,
+        "dAll_pct": 11.025725296495246,
+        "Tail_NDCG@100": 0.027587706223130226
+      },
+      "Stack_PyrKV40+KIVI2b": {
+        "NDCG@100": 0.14567570388317108,
+        "dAll_pct": 2.9895123700606785,
+        "Tail_NDCG@100": 0.03827797248959541
+      },
+      "RecBitFold_50p_3b": {
+        "NDCG@100": 0.1478782445192337,
+        "dAll_pct": 1.5227644125526079,
+        "Tail_NDCG@100": 0.03053918667137623
+      },
+      "RecBitFold_30p_2b": {
+        "NDCG@100": 0.14720045030117035,
+        "dAll_pct": 1.9741310155917264,
+        "Tail_NDCG@100": 0.0322321318089962
+      }
+    }
+  }
+}
