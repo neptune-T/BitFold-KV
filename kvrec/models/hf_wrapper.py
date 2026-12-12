@@ -223,7 +223,7 @@ class HFGenRecWrapper:
         win_hidden: Dict[int, torch.Tensor] = {}
         hooks = []
         if collect_attn_weights and hasattr(self.model, "model") and hasattr(self.model.model, "layers"):
-            win = min(16, T)
+            win = min(32, T)
             for l_idx, layer_mod in enumerate(self.model.model.layers):
                 def _make_hook(idx):
                     def _hook(_mod, args, kwargs):
@@ -427,6 +427,7 @@ class HFGenRecWrapper:
         past_key_values: DynamicCache,
         position_ids: torch.Tensor,
         layer_masks: List[torch.Tensor],
+        use_cache: bool = False,
     ):
         """Inject exact per-layer 4D attention masks without cross-layer padding bleed."""
         hooks = []
@@ -445,7 +446,7 @@ class HFGenRecWrapper:
                 past_key_values=past_key_values,
                 attention_mask=layer_masks[0],
                 position_ids=position_ids,
-                use_cache=False,
+                use_cache=use_cache,
             )
         finally:
             for hk in hooks:
@@ -524,6 +525,73 @@ class HFGenRecWrapper:
                 off = max(0, min(answer_offset, valid_len - 1))
                 all_scores.append(-float(token_loss[idx, off:valid_len].mean().item()))
         return torch.tensor(all_scores, dtype=torch.float32)
+
+    @torch.no_grad()
+    def generate_greedy_with_compressed_kv(
+        self,
+        compressed_cache: DynamicCache,
+        compressed_layers: List[CompressedLayerKV],
+        query_input_ids: torch.Tensor,            # [1, T_q] (>= 1 token; e.g., question suffix or last prompt token)
+        max_new_tokens: int = 32,
+        q_norm2_over_d: Optional[Dict[int, float]] = None,
+        stop_token_ids: Optional[List[int]] = None,
+        stop_on_newline: bool = False,
+    ) -> Tuple[List[int], str]:
+        """Exact autoregressive greedy decoding with per-layer additive masks (log(mult) + curv_bias)."""
+        q_ids = query_input_ids.to(self.device)
+        B, T_q = q_ids.shape
+        assert B == 1 and T_q >= 1
+        k0, _ = _cache_get_kv(compressed_cache, 0)
+        K_len = k0.shape[2]
+        dtype = k0.dtype
+        orig_len = compressed_layers[0].orig_len
+
+        stops = set(stop_token_ids or [])
+        if self.tokenizer.eos_token_id is not None:
+            stops.add(int(self.tokenizer.eos_token_id))
+        for tok_str in ("<|eot_id|>", "<|im_end|>", "<|endoftext|>"):
+            tid = self.tokenizer.convert_tokens_to_ids(tok_str)
+            if isinstance(tid, int) and tid >= 0:
+                stops.add(tid)
+
+        cache_copy = self._clone_cache(compressed_cache, batch_repeat=1)
+        layer_masks_0 = self._build_per_layer_masks(compressed_layers, K_len, 1, T_q, dtype, q_norm2_over_d)
+        # Keep exact per-layer history bias slices [1, H_m, 1, K_len] for O(1) decode mask construction
+        hist_slices = [m[:, :, :1, :K_len] for m in layer_masks_0]
+
+        pos_0 = torch.arange(orig_len, orig_len + T_q, device=self.device).unsqueeze(0)
+        out = self._run_with_layer_masks(q_ids, cache_copy, pos_0, layer_masks_0, use_cache=True)
+        cache_copy = out.past_key_values
+        next_tok = int(out.logits[:, -1, :].argmax(dim=-1).item())
+
+        gen_ids: List[int] = []
+        cur_pos = orig_len + T_q
+        cur_added = T_q
+        for _ in range(max_new_tokens):
+            if next_tok in stops:
+                break
+            gen_ids.append(next_tok)
+            if stop_on_newline and len(gen_ids) >= 2:
+                cur_txt = self.tokenizer.decode(gen_ids, skip_special_tokens=True)
+                if "\n" in cur_txt.lstrip():
+                    break
+            if len(gen_ids) >= max_new_tokens:
+                break
+            cur_added += 1
+            z_tail = torch.zeros((1, 1, 1, cur_added), device=self.device, dtype=dtype)
+            step_masks = [
+                torch.cat([hs, z_tail.expand(1, hs.shape[1], 1, cur_added)], dim=-1)
+                for hs in hist_slices
+            ]
+            tok_t = torch.tensor([[next_tok]], device=self.device, dtype=torch.long)
+            pos_t = torch.tensor([[cur_pos]], device=self.device, dtype=torch.long)
+            out = self._run_with_layer_masks(tok_t, cache_copy, pos_t, step_masks, use_cache=True)
+            cache_copy = out.past_key_values
+            next_tok = int(out.logits[:, -1, :].argmax(dim=-1).item())
+            cur_pos += 1
+
+        text = self.tokenizer.decode(gen_ids, skip_special_tokens=True)
+        return gen_ids, text
 
     @torch.no_grad()
     def generate_topk_beam(
