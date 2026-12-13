@@ -23,11 +23,12 @@ venv/
 *.csv
 *.log
 
-# Local docs / scratch reports (excluded per user request)
+# Local docs / scratch reports / manuscript (excluded per user request)
 README*.md
 A800_GUIDE.md
 PAPER_OUTLINE*.md
 figures/
+paper/
 
 # Legacy local prototype / scratch results (keep results/icml/ only)
 results/a800/

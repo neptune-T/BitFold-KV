@@ -5,6 +5,7 @@ from .triton_bitplane_attn import (
     pack_recbitfold_kv,
     ref_bitplane_decode,
     triton_bitplane_flash_decode,
+    triton_fused_pin_attn_lse_merge,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "pack_recbitfold_kv",
     "ref_bitplane_decode",
     "triton_bitplane_flash_decode",
+    "triton_fused_pin_attn_lse_merge",
 ]

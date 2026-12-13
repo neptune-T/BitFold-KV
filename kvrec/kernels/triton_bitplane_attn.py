@@ -226,6 +226,45 @@ class PackedBitPlaneKV:
         self.k_res_scale = None
         self.v_res_scale = None
 
+    @classmethod
+    def concat_batch(cls, items: list["PackedBitPlaneKV"]) -> "PackedBitPlaneKV":
+        """Concatenate micro-batched `PackedBitPlaneKV` instances along dim 0 (for chunked prefill!)."""
+        if len(items) == 1:
+            return items[0]
+        first = items[0]
+        has_res = first.m_res > 0 and first.k_res_lo_u8 is not None
+        return cls(
+            k_base_u8=torch.cat([x.k_base_u8 for x in items], dim=0).contiguous(),
+            v_base_u8=torch.cat([x.v_base_u8 for x in items], dim=0).contiguous(),
+            k_base_scale=torch.cat([x.k_base_scale for x in items], dim=0).contiguous(),
+            v_base_scale=torch.cat([x.v_base_scale for x in items], dim=0).contiguous(),
+            k_base_cb=first.k_base_cb,
+            v_base_cb=first.v_base_cb,
+            m_res=first.m_res,
+            k_res_lo_u8=torch.cat([x.k_res_lo_u8 for x in items], dim=0).contiguous() if has_res else None,
+            k_res_hi_u8=torch.cat([x.k_res_hi_u8 for x in items], dim=0).contiguous() if has_res else None,
+            v_res_lo_u8=torch.cat([x.v_res_lo_u8 for x in items], dim=0).contiguous() if has_res else None,
+            v_res_hi_u8=torch.cat([x.v_res_hi_u8 for x in items], dim=0).contiguous() if has_res else None,
+            k_res_scale=torch.cat([x.k_res_scale for x in items], dim=0).contiguous() if has_res else None,
+            v_res_scale=torch.cat([x.v_res_scale for x in items], dim=0).contiguous() if has_res else None,
+            k_res_cb=first.k_res_cb,
+            v_res_cb=first.v_res_cb,
+            multiplicity=torch.cat([x.multiplicity for x in items], dim=0).contiguous(),
+            logit_bias=torch.cat([x.logit_bias for x in items], dim=0).contiguous(),
+            orig_len=first.orig_len,
+            rot=first.rot,
+            k_mu=torch.cat([x.k_mu for x in items], dim=0).contiguous(),
+            v_mu=torch.cat([x.v_mu for x in items], dim=0).contiguous(),
+            k_cscale=torch.cat([x.k_cscale for x in items], dim=0).contiguous(),
+            v_cscale=torch.cat([x.v_cscale for x in items], dim=0).contiguous(),
+            rot_scaled_fp16=first.rot_scaled_fp16,
+            rot_t_fp16=first.rot_t_fp16,
+            k_poly2=first.k_poly2,
+            v_poly2=first.v_poly2,
+            k_poly3=first.k_poly3,
+            v_poly3=first.v_poly3,
+        )
+
 
 @torch.no_grad()
 def pack_recbitfold_kv(
@@ -240,6 +279,7 @@ def pack_recbitfold_kv(
     whiten_k_power: float = 1.0,
     whiten_v_power: float = 0.5,
     seed: int = 2026,
+    priority: Optional[torch.Tensor] = None,      # Optional [B, H_kv, M] priority -> places top m_res in [0..m_res)
 ) -> PackedBitPlaneKV:
     """Quantize & pack [B, H_kv, M, D] into exact uint8 Base (2-bit) + contiguous Residual (3-bit)."""
     from kvrec.compression.track1_quant.utils import get_gaussian_codebook, random_orthogonal_hadamard
@@ -248,6 +288,20 @@ def pack_recbitfold_kv(
     device = k.device
     orig_T = orig_len if orig_len is not None else M
     R = rot.to(device=device, dtype=torch.float32) if rot is not None else random_orthogonal_hadamard(D, seed, device)
+
+    # Permutation-invariant two-block contiguous ordering: top-priority slots -> [0 .. m_res)
+    if priority is not None and res_ratio > 0.0 and M > 1:
+        pr = priority.to(device=device, dtype=torch.float32)
+        if pr.dim() == 2:
+            pr = pr.unsqueeze(1).expand(B, H_kv, M)
+        order = torch.argsort(pr, dim=-1, descending=True)  # [B, H_kv, M]
+        order_4d = order.unsqueeze(-1).expand(B, H_kv, M, D)
+        k = torch.gather(k, 2, order_4d)
+        v = torch.gather(v, 2, order_4d)
+        if multiplicity is not None:
+            multiplicity = torch.gather(multiplicity.to(device), 2, order)
+        if curv_bias is not None:
+            curv_bias = torch.gather(curv_bias.to(device), 2, order)
 
     kf = k.float()
     vf = v.float()
@@ -289,6 +343,7 @@ def pack_recbitfold_kv(
     v_base_u8 = pack_2bit_strided(v_idx2)
 
     # Contiguous 3-bit Residual Plane on high-priority slots [0 .. M_res - 1]
+    # (Callers may pre-order high-priority slots to [0..m_res) via `priority` arg!)
     cb3 = get_gaussian_codebook(3, device).float()  # [8]
     b3 = 0.5 * (cb3[:-1] + cb3[1:])
     m_res = max(0, min(M, int(round(res_ratio * M))))
@@ -336,6 +391,18 @@ def pack_recbitfold_kv(
 # ==============================================================================
 
 _SCRATCH_CACHE: Dict[Tuple, Tuple[torch.Tensor, torch.Tensor]] = {}
+_LSE_SCRATCH_CACHE: Dict[Tuple, torch.Tensor] = {}
+
+
+def _get_lse_scratch(device: torch.device, B: int, H_q: int) -> torch.Tensor:
+    key = (device, B, H_q)
+    buf = _LSE_SCRATCH_CACHE.get(key)
+    if buf is None:
+        if len(_LSE_SCRATCH_CACHE) > 32:
+            _LSE_SCRATCH_CACHE.clear()
+        buf = torch.empty((B, H_q, 1), device=device, dtype=torch.float32)
+        _LSE_SCRATCH_CACHE[key] = buf
+    return buf
 
 
 def _get_splitk_scratch(device: torch.device, bh_kv: int, G: int, ns: int, D: int) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -425,10 +492,10 @@ if HAS_TRITON:
         ka, kb_c, va, vb_c,
         kra, krb, krc, krd,
         vra, vrb, vrc, vrd,
-        M: tl.constexpr,
-        M_RES: tl.constexpr,
+        M,
+        M_RES,
+        INV_ORIG_LEN,
         INV_SQRT_D: tl.constexpr,
-        INV_ORIG_LEN: tl.constexpr,
         NUM_SPLITS: tl.constexpr,
         G: tl.constexpr,
         G_PAD: tl.constexpr,
@@ -437,6 +504,7 @@ if HAS_TRITON:
         BLOCK_N: tl.constexpr,
         HAS_RES: tl.constexpr,
         IS_SILU: tl.constexpr,
+        WRITE_LSE: tl.constexpr,
     ):
         """Fully-Fused GQA Split-K Bit-Plane FlashDecoding (Query-Rot + Attention + Optional Out-Unrot)."""
         bh_kv = tl.program_id(0)
@@ -452,8 +520,8 @@ if HAS_TRITON:
         D: tl.constexpr = Q_DIM * 4
 
         # 1) Fused Query Whitening + Hadamard Rotation INSIDE Stage-1 (ZERO PyTorch pre-ops!)
-        q_base = bh_kv * G * D
-        c_base = bh_kv * D
+        q_base = bh_kv.to(tl.int64) * G * D
+        c_base = bh_kv.to(tl.int64) * D
         qr0 = tl.load(Q_ptr + q_base + offs_g[:, None] * D + offs_q[None, :], mask=mask_g[:, None], other=0.0).to(tl.float32)
         qr1 = tl.load(Q_ptr + q_base + offs_g[:, None] * D + (Q_DIM + offs_q[None, :]), mask=mask_g[:, None], other=0.0).to(tl.float32)
         qr2 = tl.load(Q_ptr + q_base + offs_g[:, None] * D + (2 * Q_DIM + offs_q[None, :]), mask=mask_g[:, None], other=0.0).to(tl.float32)
@@ -492,8 +560,8 @@ if HAS_TRITON:
             m_i = tl.full((G_PAD,), -float("inf"), dtype=tl.float32)
             l_i = tl.zeros((G_PAD,), dtype=tl.float32)
 
-        kv_row_base = bh_kv * M
-        res_row_base = bh_kv * M_RES
+        kv_row_base = bh_kv.to(tl.int64) * M
+        res_row_base = bh_kv.to(tl.int64) * M_RES
         e_idx = offs_q & (E_DIM - 1)
         shift_half = (offs_q >= E_DIM).to(tl.uint8)
 
@@ -619,6 +687,8 @@ if HAS_TRITON:
             tl.store(Out_ptr + q_base + offs_g[:, None] * D + (Q_DIM + offs_q[None, :]), y1, mask=mask_g[:, None])
             tl.store(Out_ptr + q_base + offs_g[:, None] * D + (2 * Q_DIM + offs_q[None, :]), y2, mask=mask_g[:, None])
             tl.store(Out_ptr + q_base + offs_g[:, None] * D + (3 * Q_DIM + offs_q[None, :]), y3, mask=mask_g[:, None])
+            if WRITE_LSE:
+                tl.store(Mid_stat_ptr + bh_kv * G + offs_g, stat, mask=mask_g)
         else:
             # 3B) SPLIT-K PATH: Write partial outputs for Fused Stage-2
             out_base = (bh_kv * G + offs_g[:, None]) * (NUM_SPLITS * D) + split_id * D
@@ -638,11 +708,13 @@ if HAS_TRITON:
         V_mu_ptr,       # [B * H_kv, D] fp32
         Rot_t_ptr,      # [D, D] fp16 (= R^T)
         Out_ptr,        # [B * H_kv, G, D] final output!
+        Lse_ptr,        # [B * H_kv, G] fp32 global LSE (when WRITE_LSE=True)
         NUM_SPLITS: tl.constexpr,
         G: tl.constexpr,
         G_PAD: tl.constexpr,
         Q_DIM: tl.constexpr,
         IS_SILU: tl.constexpr,
+        WRITE_LSE: tl.constexpr,
     ):
         """Fused Split-K Reduction + Output Un-Rotation + Un-Whitening (per KV-group, ZERO PyTorch ops!)."""
         bh_kv = tl.program_id(0)
@@ -659,12 +731,14 @@ if HAS_TRITON:
         if IS_SILU:
             w_s = tl.full((G_PAD, NUM_SPLITS), 1.0, dtype=tl.float32)
             wsum = tl.sum(stats, axis=1)
+            lse_global = wsum
         else:
             m_max = tl.max(stats, axis=1)
             w = tl.exp(tl.where(stats == -float("inf"), -float("inf"), stats - m_max[:, None]))
             w_tot = tl.sum(w, axis=1)
             w_s = w / tl.maximum(w_tot[:, None], 1e-12)
             wsum = tl.full((G_PAD,), 1.0, dtype=tl.float32)
+            lse_global = tl.where(w_tot > 0.0, m_max + tl.log(w_tot), -float("inf"))
 
         # Accumulate reduced output across splits in 4 quarters [G_PAD, Q_DIM]
         o0 = tl.zeros((G_PAD, Q_DIM), dtype=tl.float32)
@@ -707,6 +781,85 @@ if HAS_TRITON:
         tl.store(Out_ptr + q_base + offs_g[:, None] * D + (Q_DIM + offs_q[None, :]), y1, mask=mask_g[:, None])
         tl.store(Out_ptr + q_base + offs_g[:, None] * D + (2 * Q_DIM + offs_q[None, :]), y2, mask=mask_g[:, None])
         tl.store(Out_ptr + q_base + offs_g[:, None] * D + (3 * Q_DIM + offs_q[None, :]), y3, mask=mask_g[:, None])
+        if WRITE_LSE:
+            tl.store(Lse_ptr + bh_kv.to(tl.int64) * G + offs_g, lse_global, mask=mask_g)
+
+
+    @triton.jit
+    def _fused_pin_attn_lse_merge_kernel(
+        Q_ptr,            # [B * H_kv, G, D] (bf16 / fp16)
+        K_pin_ptr,        # [B * H_kv, P_cap, D] (bf16 / fp16, stride = P_cap * D)
+        V_pin_ptr,        # [B * H_kv, P_cap, D] (bf16 / fp16, stride = P_cap * D)
+        Out_p_ptr,        # [B * H_kv, G, D] (packed out -> merged IN-PLACE!)
+        Lse_p_ptr,        # [B * H_kv, G] fp32
+        P_len,            # runtime int32: active pin tokens (0-recompile across steps!)
+        P_cap,            # runtime int32: allocated pin capacity stride
+        SCALE: tl.constexpr,
+        G: tl.constexpr,
+        G_PAD: tl.constexpr,
+        D: tl.constexpr,
+        BLOCK_P: tl.constexpr,
+        USE_BF16: tl.constexpr,
+    ):
+        """1-Launch Fused Tensor-Core Pin-Buffer Attention + Exact FlashDecoding LSE Merge (In-Place)."""
+        bh_kv = tl.program_id(0)
+        offs_g = tl.arange(0, G_PAD)
+        offs_d = tl.arange(0, D)
+        mask_g = offs_g < G
+
+        q_base = bh_kv.to(tl.int64) * G * D
+        dot_dtype = tl.bfloat16 if USE_BF16 else tl.float16
+        q_h = tl.load(
+            Q_ptr + q_base + offs_g[:, None] * D + offs_d[None, :],
+            mask=mask_g[:, None],
+            other=0.0,
+        ).to(dot_dtype)
+
+        m_i = tl.full((G_PAD,), -float("inf"), dtype=tl.float32)
+        l_i = tl.zeros((G_PAD,), dtype=tl.float32)
+        acc = tl.zeros((G_PAD, D), dtype=tl.float32)
+
+        kv_base = bh_kv.to(tl.int64) * P_cap * D
+        for p0 in range(0, P_len, BLOCK_P):
+            offs_p = p0 + tl.arange(0, BLOCK_P)
+            mask_p = offs_p < P_len
+            k_h = tl.load(
+                K_pin_ptr + kv_base + offs_p[:, None].to(tl.int64) * D + offs_d[None, :],
+                mask=mask_p[:, None],
+                other=0.0,
+            ).to(dot_dtype)
+            v_h = tl.load(
+                V_pin_ptr + kv_base + offs_p[:, None].to(tl.int64) * D + offs_d[None, :],
+                mask=mask_p[:, None],
+                other=0.0,
+            ).to(dot_dtype)
+
+            scores = tl.dot(q_h, tl.trans(k_h)) * SCALE
+            scores = tl.where(mask_p[None, :], scores, -float("inf"))
+            m_blk = tl.max(scores, axis=1)
+            m_new = tl.maximum(m_i, m_blk)
+            alpha = tl.exp(tl.where(m_i == -float("inf"), -float("inf"), m_i - m_new))
+            p_w = tl.exp(tl.where(mask_p[None, :], scores - m_new[:, None], -float("inf")))
+            l_i = l_i * alpha + tl.sum(p_w, axis=1)
+            acc = acc * alpha[:, None] + tl.dot(p_w.to(dot_dtype), v_h)
+            m_i = m_new
+
+        lse_pack = tl.load(Lse_p_ptr + bh_kv.to(tl.int64) * G + offs_g, mask=mask_g, other=-float("inf"))
+        out_pack = tl.load(
+            Out_p_ptr + q_base + offs_g[:, None] * D + offs_d[None, :],
+            mask=mask_g[:, None],
+            other=0.0,
+        ).to(tl.float32)
+
+        lse_pin = tl.where(l_i > 0.0, m_i + tl.log(l_i), -float("inf"))
+        out_pin = acc / tl.maximum(l_i[:, None], 1e-12)
+
+        m_tot = tl.maximum(lse_pack, lse_pin)
+        w_pack = tl.where(lse_pack == -float("inf"), 0.0, tl.exp(lse_pack - m_tot))
+        w_pin = tl.where(lse_pin == -float("inf"), 0.0, tl.exp(lse_pin - m_tot))
+        merged = (w_pack[:, None] * out_pack + w_pin[:, None] * out_pin) / tl.maximum((w_pack + w_pin)[:, None], 1e-12)
+
+        tl.store(Out_p_ptr + q_base + offs_g[:, None] * D + offs_d[None, :], merged, mask=mask_g[:, None])
 
 
 # ==============================================================================
@@ -720,8 +873,9 @@ def triton_bitplane_flash_decode(
     attn_type: str = "softmax",   # "softmax" or "silu" (Meta HSTU)
     num_splits: Optional[int] = None,
     block_n: Optional[int] = None,
-) -> torch.Tensor:
-    """Run fully-fused GQA Split-K Triton Bit-Plane FlashDecoding -> [B, H_q, 1, D]."""
+    return_lse: bool = False,
+):
+    """Run fully-fused GQA Split-K Triton Bit-Plane FlashDecoding -> [B, H_q, 1, D] (or (out, lse [B, H_q, 1]))."""
     assert HAS_TRITON and q.is_cuda, "triton_bitplane_flash_decode requires CUDA + Triton"
     B, H_q, T_q, D = q.shape
     assert T_q == 1, "FlashDecoding kernel targets single-step decode (T_q=1)"
@@ -760,7 +914,8 @@ def triton_bitplane_flash_decode(
             num_splits = ns
 
     out = torch.empty_like(q)
-    q_flat = q.contiguous()
+    lse_out = _get_lse_scratch(q.device, B, H_q) if return_lse else kv.k_cscale
+    q_flat = q if q.is_contiguous() else q.contiguous()
     dummy_u8 = kv.k_base_u8
     dummy_fp16 = kv.k_base_scale
 
@@ -772,6 +927,7 @@ def triton_bitplane_flash_decode(
     bias_ptr = kv.multiplicity if is_silu else kv.logit_bias
     g_pad = max(16, G)
     inv_sqrt_d = 1.0 / math.sqrt(float(D))
+    inv_orig_len = 1.0 / float(max(kv.orig_len, 1))
     nw = 2 if (not has_res and block_n <= 64 and bh_kv >= 128) else 4
 
     if num_splits == 1:
@@ -787,19 +943,18 @@ def triton_bitplane_flash_decode(
             kv.k_res_scale if has_res else dummy_fp16,
             kv.v_res_scale if has_res else dummy_fp16,
             bias_ptr,
-            out, kv.k_cscale,  # Mid_stat_ptr unused when NUM_SPLITS==1
+            out, lse_out,
             ka, kb_c, va, vb_c,
             kra, krb, krc, krd,
             vra, vrb, vrc, vrd,
-            M=M, M_RES=kv.m_res,
+            M, kv.m_res, inv_orig_len,
             INV_SQRT_D=inv_sqrt_d,
-            INV_ORIG_LEN=1.0 / float(max(kv.orig_len, 1)),
             NUM_SPLITS=1,
             G=G, G_PAD=g_pad, Q_DIM=D // 4, E_DIM=D // 8,
-            BLOCK_N=block_n, HAS_RES=has_res, IS_SILU=is_silu,
+            BLOCK_N=block_n, HAS_RES=has_res, IS_SILU=is_silu, WRITE_LSE=return_lse,
             num_warps=nw, num_stages=3,
         )
-        return out
+        return (out, lse_out) if return_lse else out
 
     # SPLIT-K FUSED PATH (B = 1..16): Stage-1 + Fused Stage-2, ZERO PyTorch pre/post ops!
     mid_out, mid_stat = _get_splitk_scratch(q.device, bh_kv, G, num_splits, D)
@@ -818,21 +973,59 @@ def triton_bitplane_flash_decode(
         ka, kb_c, va, vb_c,
         kra, krb, krc, krd,
         vra, vrb, vrc, vrd,
-        M=M, M_RES=kv.m_res,
+        M, kv.m_res, inv_orig_len,
         INV_SQRT_D=inv_sqrt_d,
-        INV_ORIG_LEN=1.0 / float(max(kv.orig_len, 1)),
         NUM_SPLITS=num_splits,
         G=G, G_PAD=g_pad, Q_DIM=D // 4, E_DIM=D // 8,
-        BLOCK_N=block_n, HAS_RES=has_res, IS_SILU=is_silu,
+        BLOCK_N=block_n, HAS_RES=has_res, IS_SILU=is_silu, WRITE_LSE=False,
         num_warps=nw, num_stages=3,
     )
     _bitplane_flash_decode_stage2_fused[(bh_kv,)](
         mid_out, mid_stat,
-        kv.v_cscale, kv.v_mu, kv.rot_t_fp16, out,
-        NUM_SPLITS=num_splits, G=G, G_PAD=g_pad, Q_DIM=D // 4, IS_SILU=is_silu,
+        kv.v_cscale, kv.v_mu, kv.rot_t_fp16, out, lse_out,
+        NUM_SPLITS=num_splits, G=G, G_PAD=g_pad, Q_DIM=D // 4, IS_SILU=is_silu, WRITE_LSE=return_lse,
         num_warps=4,
     )
-    return out
+    return (out, lse_out) if return_lse else out
+
+
+@torch.no_grad()
+def triton_fused_pin_attn_lse_merge(
+    q: torch.Tensor,          # [B, H_q, 1, D] bf16/fp16
+    out_packed: torch.Tensor, # [B, H_q, 1, D] bf16/fp16 (updated IN-PLACE!)
+    lse_packed: torch.Tensor, # [B, H_q, 1] fp32
+    k_pin_buf: torch.Tensor,  # [B, H_kv, P_cap, D] contiguous bf16/fp16
+    v_pin_buf: torch.Tensor,  # [B, H_kv, P_cap, D] contiguous bf16/fp16
+    p_len: int,
+    scale: float,
+) -> torch.Tensor:
+    """1-Launch Fused Triton Pin-Buffer Attention + Exact FlashDecoding LSE Merge (ZERO Python ops!)."""
+    if p_len <= 0:
+        return out_packed
+    B, H_q, _, D = q.shape
+    H_kv = k_pin_buf.shape[1]
+    P_cap = k_pin_buf.shape[2]
+    G = H_q // H_kv
+    g_pad = max(16, G)
+    q_flat = q if q.is_contiguous() else q.contiguous()
+    _fused_pin_attn_lse_merge_kernel[(B * H_kv,)](
+        q_flat,
+        k_pin_buf,
+        v_pin_buf,
+        out_packed,
+        lse_packed,
+        p_len,
+        P_cap,
+        SCALE=scale,
+        G=G,
+        G_PAD=g_pad,
+        D=D,
+        BLOCK_P=64,
+        USE_BF16=(q.dtype == torch.bfloat16),
+        num_warps=4,
+        num_stages=2,
+    )
+    return out_packed
 
 
 @torch.no_grad()

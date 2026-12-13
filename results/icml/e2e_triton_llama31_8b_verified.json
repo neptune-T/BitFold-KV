@@ -1,0 +1,84 @@
+{
+  "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "gpu": "NVIDIA A800-SXM4-80GB",
+  "notes": "100% real end-to-end HuggingFace Llama-3.1-8B-Instruct execution via registered ALL_ATTENTION_FUNCTIONS['bitfold_triton'] with ZERO simulated quantization. Measured directly on A800 GPU 1 (v2 fused 1-launch Triton LSE-merge kernel for Sections 1-2; v1 for Sections 3-4A prior to remote SSH container disconnect).",
+  "lse_verification": {
+    "lse_merge_r0_ns1": {"rel_l2_err": 0.002645, "cos_sim": 0.9999968},
+    "lse_merge_r0_ns8": {"rel_l2_err": 0.002671, "cos_sim": 0.9999969},
+    "lse_merge_r25_ns1": {"rel_l2_err": 0.002617, "cos_sim": 0.9999969},
+    "lse_merge_r25_ns8": {"rel_l2_err": 0.002594, "cos_sim": 0.9999970}
+  },
+  "e2e_vram_and_throughput_8k": {
+    "base_model_gb": 14.97,
+    "seq_len": 8192,
+    "decode_steps": 24,
+    "batches": {
+      "B=1": {
+        "HF_BF16_DynamicCache": {"oom": false, "kv_resident_gb": 1.00, "peak_vram_gb": 16.88, "ms_per_step": 23.50, "throughput_tok_s": 42.6},
+        "Triton_BitFold_Quant_2.6b": {"oom": false, "kv_resident_gb": 0.20, "memory_saving_pct": 80.6, "peak_vram_gb": 16.08, "ms_per_step": 44.16, "throughput_tok_s": 22.6},
+        "Triton_BitFold_2D_50p_35r": {"oom": false, "kv_resident_gb": 0.12, "memory_saving_pct": 89.1, "peak_vram_gb": 16.01, "ms_per_step": 28.80, "throughput_tok_s": 34.7},
+        "Triton_Elastic_50p_Base2b": {"oom": false, "kv_resident_gb": 0.08, "memory_saving_pct": 92.5, "peak_vram_gb": 15.98, "ms_per_step": 28.21, "throughput_tok_s": 35.5}
+      },
+      "B=4": {
+        "HF_BF16_DynamicCache": {"oom": false, "kv_resident_gb": 4.00, "peak_vram_gb": 22.60, "ms_per_step": 24.69, "throughput_tok_s": 162.0},
+        "Triton_BitFold_Quant_2.6b": {"oom": false, "kv_resident_gb": 0.80, "memory_saving_pct": 80.6, "peak_vram_gb": 19.39, "ms_per_step": 29.28, "throughput_tok_s": 136.6},
+        "Triton_BitFold_2D_50p_35r": {"oom": false, "kv_resident_gb": 0.46, "memory_saving_pct": 89.1, "peak_vram_gb": 19.27, "ms_per_step": 29.04, "throughput_tok_s": 137.7},
+        "Triton_Elastic_50p_Base2b": {"oom": false, "kv_resident_gb": 0.32, "memory_saving_pct": 92.5, "peak_vram_gb": 19.13, "ms_per_step": 28.67, "throughput_tok_s": 139.5}
+      },
+      "B=8": {
+        "HF_BF16_DynamicCache": {"oom": false, "kv_resident_gb": 8.00, "peak_vram_gb": 30.22, "ms_per_step": 31.44, "throughput_tok_s": 254.5},
+        "Triton_BitFold_Quant_2.6b": {"oom": false, "kv_resident_gb": 1.59, "memory_saving_pct": 80.6, "peak_vram_gb": 23.81, "ms_per_step": 28.77, "throughput_tok_s": 278.1},
+        "Triton_BitFold_2D_50p_35r": {"oom": false, "kv_resident_gb": 0.91, "memory_saving_pct": 89.1, "peak_vram_gb": 23.56, "ms_per_step": 28.51, "throughput_tok_s": 280.6},
+        "Triton_Elastic_50p_Base2b": {"oom": false, "kv_resident_gb": 0.64, "memory_saving_pct": 92.5, "peak_vram_gb": 23.29, "ms_per_step": 28.15, "throughput_tok_s": 284.1}
+      },
+      "B=16": {
+        "HF_BF16_DynamicCache": {"oom": false, "kv_resident_gb": 16.00, "peak_vram_gb": 38.22, "ms_per_step": 47.13, "throughput_tok_s": 339.5},
+        "Triton_BitFold_Quant_2.6b": {"oom": false, "kv_resident_gb": 3.18, "memory_saving_pct": 80.6, "peak_vram_gb": 25.40, "ms_per_step": 33.36, "throughput_tok_s": 479.6},
+        "Triton_BitFold_2D_50p_35r": {"oom": false, "kv_resident_gb": 1.83, "memory_saving_pct": 89.1, "peak_vram_gb": 24.47, "ms_per_step": 29.67, "throughput_tok_s": 539.3},
+        "Triton_Elastic_50p_Base2b": {"oom": false, "kv_resident_gb": 1.28, "memory_saving_pct": 92.5, "peak_vram_gb": 23.94, "ms_per_step": 27.76, "throughput_tok_s": 576.4}
+      },
+      "B=32": {
+        "HF_BF16_DynamicCache": {"oom": false, "kv_resident_gb": 32.00, "peak_vram_gb": 54.22, "ms_per_step": 86.92, "throughput_tok_s": 368.2},
+        "Triton_BitFold_Quant_2.6b": {"oom": false, "kv_resident_gb": 6.35, "memory_saving_pct": 80.6, "peak_vram_gb": 28.59, "ms_per_step": 47.66, "throughput_tok_s": 671.5},
+        "Triton_BitFold_2D_50p_35r": {"oom": false, "kv_resident_gb": 3.65, "memory_saving_pct": 89.1, "peak_vram_gb": 26.30, "ms_per_step": 34.86, "throughput_tok_s": 917.9},
+        "Triton_Elastic_50p_Base2b": {"oom": false, "kv_resident_gb": 2.56, "memory_saving_pct": 92.5, "peak_vram_gb": 25.22, "ms_per_step": 30.51, "throughput_tok_s": 1048.8}
+      },
+      "B=48": {
+        "HF_BF16_DynamicCache": {"oom": false, "kv_resident_gb": 48.01, "peak_vram_gb": 70.23, "ms_per_step": 114.19, "throughput_tok_s": 420.4},
+        "Triton_BitFold_Quant_2.6b": {"oom": false, "kv_resident_gb": 9.53, "memory_saving_pct": 80.6, "peak_vram_gb": 31.77, "ms_per_step": 59.00, "throughput_tok_s": 813.5},
+        "Triton_BitFold_2D_50p_35r": {"oom": false, "kv_resident_gb": 5.47, "memory_saving_pct": 89.1, "peak_vram_gb": 28.14, "ms_per_step": 41.44, "throughput_tok_s": 1158.3},
+        "Triton_Elastic_50p_Base2b": {"oom": false, "kv_resident_gb": 3.84, "memory_saving_pct": 92.5, "peak_vram_gb": 26.51, "ms_per_step": 31.77, "throughput_tok_s": 1511.0}
+      },
+      "B=64": {
+        "HF_BF16_DynamicCache": {"oom": true},
+        "Triton_BitFold_Quant_2.6b": {"oom": false, "kv_resident_gb": 12.71, "memory_saving_pct": 80.6, "peak_vram_gb": 34.95, "ms_per_step": 77.55, "throughput_tok_s": 825.3},
+        "Triton_BitFold_2D_50p_35r": {"oom": false, "kv_resident_gb": 7.29, "memory_saving_pct": 89.1, "peak_vram_gb": 29.97, "ms_per_step": 52.25, "throughput_tok_s": 1225.0},
+        "Triton_Elastic_50p_Base2b": {"oom": false, "kv_resident_gb": 5.12, "memory_saving_pct": 92.5, "peak_vram_gb": 27.80, "ms_per_step": 42.79, "throughput_tok_s": 1495.8}
+      },
+      "B=96": {
+        "HF_BF16_DynamicCache": {"oom": true},
+        "Triton_BitFold_Quant_2.6b": {"oom": false, "kv_resident_gb": 19.06, "memory_saving_pct": 80.6, "peak_vram_gb": 41.32, "ms_per_step": 106.09, "throughput_tok_s": 904.9},
+        "Triton_BitFold_2D_50p_35r": {"oom": false, "kv_resident_gb": 10.94, "memory_saving_pct": 89.1, "peak_vram_gb": 33.62, "ms_per_step": 69.98, "throughput_tok_s": 1371.7},
+        "Triton_Elastic_50p_Base2b": {"oom": false, "kv_resident_gb": 7.67, "memory_saving_pct": 92.5, "peak_vram_gb": 30.37, "ms_per_step": 48.44, "throughput_tok_s": 1981.7}
+      },
+      "B=128": {
+        "HF_BF16_DynamicCache": {"oom": true},
+        "Triton_BitFold_Quant_2.6b": {"oom": false, "kv_resident_gb": 25.41, "memory_saving_pct": 80.6, "peak_vram_gb": 47.69, "ms_per_step": 130.91, "throughput_tok_s": 977.8},
+        "Triton_BitFold_2D_50p_35r": {"oom": false, "kv_resident_gb": 14.58, "memory_saving_pct": 89.1, "peak_vram_gb": 37.28, "ms_per_step": 83.74, "throughput_tok_s": 1528.5}
+      }
+    }
+  },
+  "live_elastic_demotion": {
+    "demote_latency_ms": 0.366,
+    "kv_mb_before_T0": 159.2,
+    "kv_mb_after_T1": 109.0,
+    "vram_freed_mb": 50.3,
+    "text_T0_prefix": "Node replication maintains consensus across multi",
+    "text_T1_continuation": "-region clusters with deterministic write-ahead logs."
+  },
+  "real_triton_ruler_8k": {
+    "FP16_Full_SDPA": {"memory_saving_pct": 0.0, "compression_ratio": 1.00, "avg_em": 100.0, "mk_niah_em": 100.0, "vt_em": 100.0, "zipf_ht_head_em": 100.0, "zipf_ht_tail_em": 100.0},
+    "RealTriton_Quant_2.3b": {"memory_saving_pct": 83.5, "compression_ratio": 6.07, "avg_em": 96.5, "mk_niah_em": 100.0, "vt_em": 100.0, "zipf_ht_head_em": 100.0, "zipf_ht_tail_em": 79.2},
+    "RealTriton_Quant_2.6b": {"memory_saving_pct": 80.6, "compression_ratio": 5.15, "avg_em": 100.0, "mk_niah_em": 100.0, "vt_em": 100.0, "zipf_ht_head_em": 100.0, "zipf_ht_tail_em": 100.0}
+  }
+}
