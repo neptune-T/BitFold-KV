@@ -319,24 +319,24 @@ def plot_fig3_triton_scaling() -> None:
 
 
 def plot_fig4_general_llm() -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.3))
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
 
-    # --- Panel A: Query-Agnostic 8K RULER 1-Shot Tail EM (%) ---
+    # --- Panel A: Ultra-Long 16K Query-Agnostic RULER 1-Shot Tail EM (%) ---
     ax = axes[0]
-    rl = _load("ruler_gen_llama31_8b_8k.json")["results"]
-    rq = _load("ruler_gen_qwen3_8b_8k.json")["results"]
+    rl = _load("ruler_16k_llama31_8b.json")["results"]
+    rq = _load("ruler_16k_qwen3_8b.json")["results"]
     methods = [
         ("FP16_Full", "FP16\n(1.0x)"),
         ("SOTA26_ExpAttn_50pct", "ExpAttn\n(2.0x)"),
         ("T2A_DynamicKV_50pct", "DynKV\n(2.0x)"),
-        ("T2A_PyramidKV_50pct", "PyrKV\n(2.0x)"),
+        ("SOTA26_ThinKV_Hyb_55p", "ThinKV\n(8.7x)"),
         ("SOTA26_KeepKV_50pct", "KeepKV\n(2.0x)"),
         ("SOTA26_CriticalKV_50pct", "CritKV\n(2.0x)"),
-        ("SOTA26_ThinKV_Hyb_55p", "ThinKV\n(8.7x)"),
+        ("T2A_PyramidKV_50pct", "PyrKV\n(2.0x)"),
         ("T1_KIVI_2bit", "KIVI-2b\n(6.3x)"),
         ("SOTA25_MiKV_25p4b_2b(~2.5b)", "MiKV\n(5.3x)"),
         ("RecBitFoldV2_Quant_2.3b", "Ours\nQ2.3b\n(6.3x)"),
-        ("RecBitFoldV26_Bal_50p_3b", "Ours\n50p-3b\n(7.2x)"),
+        ("RecBitFoldV2_Quant_2.6b_IsoMiKV", "Ours\nQ2.6b\n(5.4x)"),
     ]
     x = np.arange(len(methods))
     w = 0.38
@@ -345,51 +345,124 @@ def plot_fig4_general_llm() -> None:
     c_l = ["#2c3e50"] + ["#95a5a6"] * 8 + ["#c0392b", "#c0392b"]
     c_q = ["#5d6d7e"] + ["#bdc3c7"] * 8 + ["#e74c3c", "#e74c3c"]
 
-    b1 = ax.bar(x - w / 2, vl, w, color=c_l, edgecolor="white", lw=0.5, label="Meta-Llama-3.1-8B-Instruct")
-    b2 = ax.bar(x + w / 2, vq, w, color=c_q, edgecolor="white", lw=0.5, hatch="///", label="Qwen/Qwen3-8B")
-    for idx in (9, 10):
-        ax.text(x[idx] - w / 2, vl[idx] + 1.8, f"{vl[idx]:.0f}%", ha="center", fontsize=6.8, fontweight="bold", color="#922b21")
-        ax.text(x[idx] + w / 2, vq[idx] + 1.8, f"{vq[idx]:.0f}%", ha="center", fontsize=6.8, fontweight="bold", color="#c0392b")
+    ax.bar(x - w / 2, vl, w, color=c_l, edgecolor="white", lw=0.5, label="Meta-Llama-3.1-8B-Instruct")
+    ax.bar(x + w / 2, vq, w, color=c_q, edgecolor="white", lw=0.5, hatch="///", label="Qwen/Qwen3-8B")
+    for idx in (8, 9, 10):
+        col1 = "#2980b9" if idx == 8 else "#922b21"
+        col2 = "#2980b9" if idx == 8 else "#c0392b"
+        ax.text(x[idx] - w / 2, vl[idx] + 1.8, f"{vl[idx]:.0f}%", ha="center", fontsize=6.6, fontweight="bold", color=col1)
+        ax.text(x[idx] + w / 2, vq[idx] + 1.8, f"{vq[idx]:.0f}%", ha="center", fontsize=6.6, fontweight="bold", color=col2)
 
     ax.set_xticks(x)
-    ax.set_xticklabels([lbl for _, lbl in methods], fontsize=7.3)
-    ax.set_ylabel("1-Shot Tail Exact Match (%) @ 8K")
-    ax.set_ylim(0, 112)
-    ax.set_title("(a) Query-Agnostic 8K RULER 1-Shot Tail Retrieval (Autoregressive EM)")
+    ax.set_xticklabels([lbl for _, lbl in methods], fontsize=7.0)
+    ax.set_ylabel("1-Shot Tail Exact Match (%) @ 16K")
+    ax.set_ylim(0, 114)
+    ax.set_title("(a) Ultra-Long 16K Query-Agnostic RULER 1-Shot Tail EM")
     ax.legend(loc="upper center", ncol=2, fontsize=7.6, framealpha=0.92)
 
-    # --- Panel B: Official THUDM/LongBench 6-Category Avg on Llama-3.1-8B-Instruct ---
+    # --- Panel B: Large-N Official THUDM/LongBench (240 Docs) on Llama-3.1-8B-Instruct ---
     ax = axes[1]
-    lb = _load("longbench_llama31_8b.json")["results"]
+    lb = _load("longbench_N40_llama31_8b.json")["results"]
     lb_methods = [
         ("SOTA26_ExpAttn_50pct", "ExpAttn (2.0x)", "#95a5a6"),
         ("T1_KIVI_2bit", "KIVI-2b (6.2x)", "#95a5a6"),
+        ("SOTA25_MiKV_25p4b_2b(~2.5b)", "MiKV (5.3x, ICLR'25)", "#2980b9"),
+        ("SOTA26_ThinKV_Hyb_55p", "ThinKV (8.7x, ICLR'26)", "#8e44ad"),
         ("T2A_DynamicKV_50pct", "DynamicKV (2.0x)", "#7f8c8d"),
-        ("SOTA26_CriticalKV_50pct", "CriticalKV (2.0x)", "#7f8c8d"),
-        ("SOTA25_MiKV_25p4b_2b(~2.5b)", "MiKV (5.3x)", "#2980b9"),
+        ("SOTA26_CriticalKV_50pct", "CriticalKV (2.0x, ICML'26)", "#7f8c8d"),
+        ("FP16_Full", "FP16 Full (1.0x)", "#2c3e50"),
+        ("RecBitFoldV2_Quant_2.3b", "Ours Q2.3b (6.2x)", "#e74c3c"),
         ("T2A_PyramidKV_50pct", "PyramidKV (2.0x)", "#7f8c8d"),
         ("SOTA26_KeepKV_50pct", "KeepKV (2.0x)", "#7f8c8d"),
-        ("SOTA26_ThinKV_Hyb_55p", "ThinKV (8.7x)", "#8e44ad"),
-        ("FP16_Full", "FP16 Full (1.0x)", "#2c3e50"),
-        ("RecBitFoldV2_Quant_2.3b", "RecBitFold Q2.3 (6.3x, Ours)", "#c0392b"),
+        ("RecBitFoldV2_Quant_2.6b_IsoMiKV", "Ours Q2.6b (5.3x, Iso-MiKV)", "#c0392b"),
     ]
     y = np.arange(len(lb_methods))
     vals = [lb[k]["avg_score"] for k, _, _ in lb_methods]
     cols = [c for _, _, c in lb_methods]
     bars = ax.barh(y, vals, color=cols, height=0.65, edgecolor="white", lw=0.6)
     ax.axvline(lb["FP16_Full"]["avg_score"], color="#2c3e50", ls=":", lw=1.2)
-    for bar, v in zip(bars, vals):
-        ax.text(v + 0.35, bar.get_y() + bar.get_height() / 2, f"{v:.2f}", va="center",
-                fontsize=7.8, fontweight="bold" if v > 53 else "normal")
+    for bar, v, (k, _, _) in zip(bars, vals, lb_methods):
+        ax.text(v + 0.25, bar.get_y() + bar.get_height() / 2, f"{v:.2f}", va="center",
+                fontsize=7.6, fontweight="bold" if "RecBitFold" in k else "normal")
     ax.set_yticks(y)
-    ax.set_yticklabels([lbl for _, lbl, _ in lb_methods], fontsize=8.0)
-    ax.set_xlim(38, 58.5)
-    ax.set_xlabel("Official THUDM/LongBench 6-Category Average Score")
-    ax.set_title("(b) Meta-Llama-3.1-8B-Instruct Official LongBench (6 Tasks)")
+    ax.set_yticklabels([lbl for _, lbl, _ in lb_methods], fontsize=7.8)
+    ax.set_xlim(40, 52.2)
+    ax.set_xlabel("Official THUDM/LongBench 6-Category Avg (N=240 Docs)")
+    ax.set_title("(b) Meta-Llama-3.1-8B-Instruct Official LongBench (240 Docs)")
 
     fig.tight_layout()
     fig.savefig(OUT / "fig4_general_llm_ruler_longbench.pdf", bbox_inches="tight")
     fig.savefig(OUT / "fig4_general_llm_ruler_longbench.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_fig5_ablation_and_ruler_scaling() -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.1))
+
+    # --- Panel A: 8B Component Ablation (Amazon-2023 8K, N=60) ---
+    ax = axes[0]
+    ab = _load("ablation_8b_8k_N60.json")["results"]
+    rows = [
+        ("Full_RecBitFoldV26", "Full RecBitFold\n(86.0% / 7.1x)"),
+        ("wo_PreRoPE_Folding", "w/o Pre-RoPE"),
+        ("wo_CurvatureCancel", "w/o Curv. Cancel"),
+        ("wo_2D_AdaptiveDepth", "w/o 2D Depth"),
+        ("wo_EntropyMultiplicity", "w/o Entropy Mult."),
+        ("wo_PerHeadSelection", "w/o Per-Head"),
+        ("wo_TailRarityPriority", "w/o Tail-Rarity"),
+    ]
+    x = np.arange(len(rows))
+    w = 0.36
+    dall = [ab[k]["dAll_pct"] for k, _ in rows]
+    dtail = [ab[k]["dTail_pct"] for k, _ in rows]
+    ax.bar(x - w / 2, dall, w, color=["#2980b9"] + ["#7f8c8d"] * 6, label="Overall ΔNDCG@100 (%)")
+    ax.bar(x + w / 2, dtail, w, color=["#27ae60"] + ["#c0392b"] * 6, label="Long-Tail ΔNDCG@100 (%)")
+    ax.axhline(0.0, color="#2c3e50", lw=0.9)
+    for i, (da, dt) in enumerate(zip(dall, dtail)):
+        ax.text(x[i] - w / 2, da + (0.25 if da >= 0 else -0.65), f"{da:+.1f}%", ha="center", fontsize=6.7)
+        ax.text(x[i] + w / 2, dt + (0.25 if dt >= 0 else -0.65), f"{dt:+.1f}%", ha="center", fontsize=6.7,
+                fontweight="bold" if abs(dt) > 5 else "normal")
+    ax.set_xticks(x)
+    ax.set_xticklabels([lbl for _, lbl in rows], fontsize=7.3, rotation=12)
+    ax.set_ylabel("Relative Drop vs FP16 (%) -> Lower is Better")
+    ax.set_ylim(-1.5, 11.2)
+    ax.set_title("(a) 8B-Scale Component Ablation (OpenOneRec-8B @ 8K, N=60)")
+    ax.legend(loc="upper left", fontsize=7.6, framealpha=0.92)
+
+    # --- Panel B: 4K -> 8K -> 16K RULER Tail Scaling on Llama-3.1-8B-Instruct ---
+    ax = axes[1]
+    r4 = _load("ruler_4k_llama31_8b.json")["results"]
+    r8 = _load("ruler_gen_llama31_8b_8k.json")["results"]
+    r16 = _load("ruler_16k_llama31_8b.json")["results"]
+    lens = [4096, 8192, 16384]
+    curves = [
+        ("FP16_Full", "FP16 Full (1.0x)", "#2c3e50", "s", ":"),
+        ("RecBitFoldV2_Quant_2.3b", "Ours Q2.3b (6.3x)", "#e67e22", "o", "-"),
+        ("SOTA25_MiKV_25p4b_2b(~2.5b)", "MiKV (5.3x, ICLR'25)", "#2980b9", "^", "--"),
+        ("T1_KIVI_2bit", "KIVI-2b (6.3x)", "#7f8c8d", "v", "--"),
+        ("T2A_PyramidKV_50pct", "PyramidKV (2.0x)", "#95a5a6", "D", "-."),
+        ("SOTA26_CriticalKV_50pct", "CriticalKV (2.0x, ICML'26)", "#16a085", "P", "-."),
+        ("SOTA26_ThinKV_Hyb_55p", "ThinKV (8.7x, ICLR'26)", "#8e44ad", "X", "-."),
+        ("T2A_DynamicKV_50pct", "DynamicKV (2.0x)", "#d35400", "d", "-."),
+    ]
+    for k, lbl, col, mk, ls in curves:
+        ys = [r4[k]["zipf_ht_tail_em"], r8[k]["zipf_ht_tail_em"], r16[k]["zipf_ht_tail_em"]]
+        ax.plot(lens, ys, color=col, marker=mk, ms=6, ls=ls, lw=2.0 if "Ours" in lbl else 1.5, label=lbl)
+    # Highlight Ours Iso-MiKV Q2.6b at 4K & 16K!
+    ax.scatter([4096, 16384], [r4["RecBitFoldV2_Quant_2.6b_IsoMiKV"]["zipf_ht_tail_em"], r16["RecBitFoldV2_Quant_2.6b_IsoMiKV"]["zipf_ht_tail_em"]],
+               c="#c0392b", marker="*", s=200, zorder=7, edgecolors="white", lw=0.6, label="Ours Q2.6b Iso-MiKV (100% @ 16K!)")
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(lens)
+    ax.set_xticklabels(["4K", "8K", "16K"])
+    ax.set_xlabel("Context Length (Meta-Llama-3.1-8B-Instruct)")
+    ax.set_ylabel("Query-Agnostic 1-Shot Tail EM (%)")
+    ax.set_ylim(-5, 108)
+    ax.set_title("(b) 4K -> 8K -> 16K Tail Collapse vs BitFold-KV")
+    ax.legend(loc="lower left", fontsize=6.9, ncol=2, framealpha=0.92)
+
+    fig.tight_layout()
+    fig.savefig(OUT / "fig5_ablation_and_ruler_scaling.pdf", bbox_inches="tight")
+    fig.savefig(OUT / "fig5_ablation_and_ruler_scaling.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -398,6 +471,7 @@ if __name__ == "__main__":
     plot_fig2_depth_and_mechanism()
     plot_fig3_triton_scaling()
     plot_fig4_general_llm()
-    print("Generated all 4 ICML publication figures in:", OUT)
+    plot_fig5_ablation_and_ruler_scaling()
+    print("Generated all 5 ICML publication figures in:", OUT)
     for p in sorted(OUT.iterdir()):
         print(" ", p.name, f"({p.stat().st_size / 1024:.1f} KB)")

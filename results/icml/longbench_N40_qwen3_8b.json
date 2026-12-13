@@ -1,0 +1,173 @@
+{
+  "mode": "longbench",
+  "model": "Qwen/Qwen3-8B",
+  "num_layers": 36,
+  "tasks": [
+    "qasper",
+    "multifieldqa_en",
+    "hotpotqa",
+    "trec",
+    "passage_retrieval_en",
+    "lcc"
+  ],
+  "samples_per_task": 40,
+  "max_prompt_tokens": 7500,
+  "results": {
+    "FP16_Full": {
+      "memory_saving_pct": 0.0,
+      "compression_ratio": 1.0,
+      "avg_score": 53.515945533172776,
+      "tasks": {
+        "qasper": 45.11329544008309,
+        "multifieldqa_en": 49.988177635730516,
+        "hotpotqa": 48.57399425287356,
+        "trec": 50.0,
+        "passage_retrieval_en": 67.5,
+        "lcc": 59.92020587034947
+      }
+    },
+    "T1_KIVI_2bit": {
+      "memory_saving_pct": 83.78581505155353,
+      "compression_ratio": 6.167439209430091,
+      "avg_score": 50.377115329522034,
+      "tasks": {
+        "qasper": 44.86914122913328,
+        "multifieldqa_en": 46.81449604089594,
+        "hotpotqa": 48.05059523809524,
+        "trec": 35.0,
+        "passage_retrieval_en": 65.0,
+        "lcc": 62.528459469007736
+      }
+    },
+    "SOTA25_MiKV_25p4b_2b(~2.5b)": {
+      "memory_saving_pct": 81.2147879996735,
+      "compression_ratio": 5.323336249719298,
+      "avg_score": 51.497493253319156,
+      "tasks": {
+        "qasper": 45.00699504104627,
+        "multifieldqa_en": 49.88430737928722,
+        "hotpotqa": 46.9073275862069,
+        "trec": 40.0,
+        "passage_retrieval_en": 67.5,
+        "lcc": 59.68632951337456
+      }
+    },
+    "T2A_PyramidKV_50pct": {
+      "memory_saving_pct": 49.609375,
+      "compression_ratio": 1.9844961240310077,
+      "avg_score": 54.168606849536104,
+      "tasks": {
+        "qasper": 44.794128267493,
+        "multifieldqa_en": 48.68197591196985,
+        "hotpotqa": 48.57399425287356,
+        "trec": 52.5,
+        "passage_retrieval_en": 67.5,
+        "lcc": 62.961542664880184
+      }
+    },
+    "T2A_DynamicKV_50pct": {
+      "memory_saving_pct": 49.607634601670455,
+      "compression_ratio": 1.9844275855984108,
+      "avg_score": 54.42385961997987,
+      "tasks": {
+        "qasper": 44.55273137274361,
+        "multifieldqa_en": 48.61541181786026,
+        "hotpotqa": 48.57399425287356,
+        "trec": 55.0,
+        "passage_retrieval_en": 67.5,
+        "lcc": 62.3010202764018
+      }
+    },
+    "SOTA26_KeepKV_50pct": {
+      "memory_saving_pct": 49.413515813538574,
+      "compression_ratio": 1.976812613254574,
+      "avg_score": 53.685431393381656,
+      "tasks": {
+        "qasper": 44.19349731495152,
+        "multifieldqa_en": 48.81507083216033,
+        "hotpotqa": 48.57399425287356,
+        "trec": 52.5,
+        "passage_retrieval_en": 67.5,
+        "lcc": 60.530025960304485
+      }
+    },
+    "SOTA26_CriticalKV_50pct": {
+      "memory_saving_pct": 49.608830424297125,
+      "compression_ratio": 1.9844746776470341,
+      "avg_score": 54.15088722613721,
+      "tasks": {
+        "qasper": 44.40169750884363,
+        "multifieldqa_en": 49.266488751684655,
+        "hotpotqa": 48.57399425287356,
+        "trec": 52.5,
+        "passage_retrieval_en": 67.5,
+        "lcc": 62.66314284342138
+      }
+    },
+    "SOTA26_ExpAttn_50pct": {
+      "memory_saving_pct": 49.608830424297125,
+      "compression_ratio": 1.9844746776470341,
+      "avg_score": 44.890885713023465,
+      "tasks": {
+        "qasper": 41.07226223590055,
+        "multifieldqa_en": 47.167718580265515,
+        "hotpotqa": 47.336309523809526,
+        "trec": 10.0,
+        "passage_retrieval_en": 62.5,
+        "lcc": 61.2690239381652
+      }
+    },
+    "SOTA26_ThinKV_Hyb_55p": {
+      "memory_saving_pct": 88.45260812593114,
+      "compression_ratio": 8.659964179838973,
+      "avg_score": 52.39935091023002,
+      "tasks": {
+        "qasper": 43.53792288185253,
+        "multifieldqa_en": 50.80052098659281,
+        "hotpotqa": 46.07399425287356,
+        "trec": 42.5,
+        "passage_retrieval_en": 67.5,
+        "lcc": 63.983667340061196
+      }
+    },
+    "RecBitFoldV2_Quant_2.3b": {
+      "memory_saving_pct": 83.94689451380204,
+      "compression_ratio": 6.229324294042505,
+      "avg_score": 47.47937450322618,
+      "tasks": {
+        "qasper": 44.71924879606449,
+        "multifieldqa_en": 47.61393656660126,
+        "hotpotqa": 47.75297619047619,
+        "trec": 12.5,
+        "passage_retrieval_en": 70.0,
+        "lcc": 62.290085466215125
+      }
+    },
+    "RecBitFoldV2_Quant_2.6b_IsoMiKV": {
+      "memory_saving_pct": 81.01736156570708,
+      "compression_ratio": 5.2679715913118725,
+      "avg_score": 46.92121493448081,
+      "tasks": {
+        "qasper": 45.89079536064682,
+        "multifieldqa_en": 47.29362891214846,
+        "hotpotqa": 48.169642857142854,
+        "trec": 10.0,
+        "passage_retrieval_en": 67.5,
+        "lcc": 62.67322247694669
+      }
+    },
+    "RecBitFoldV26_Bal_50p_3b": {
+      "memory_saving_pct": 85.53827206034397,
+      "compression_ratio": 6.914803017818249,
+      "avg_score": 47.09328191879374,
+      "tasks": {
+        "qasper": 43.190750276241864,
+        "multifieldqa_en": 47.81020682820218,
+        "hotpotqa": 48.57399425287356,
+        "trec": 12.5,
+        "passage_retrieval_en": 67.5,
+        "lcc": 62.98474015544483
+      }
+    }
+  }
+}

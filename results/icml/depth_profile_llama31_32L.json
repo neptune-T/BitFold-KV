@@ -1,0 +1,312 @@
+{
+  "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "num_layers": 32,
+  "spearman_correlations": {
+    "depth_vs_m_star": {
+      "rho": -0.11950146627565982,
+      "p_value": 0.5147574640689447
+    },
+    "depth_vs_r_star": {
+      "rho": 0.627199413489736,
+      "p_value": 0.00012222123334849102
+    },
+    "depth_vs_attn_entropy": {
+      "rho": -0.3900293255131964,
+      "p_value": 0.027328940710786415
+    },
+    "depth_vs_k_outlier_ratio": {
+      "rho": -0.29545454545454547,
+      "p_value": 0.10064532540992151
+    }
+  },
+  "layers": [
+    {
+      "layer": 0,
+      "recbitfold_slot_ratio": 0.5606061873546121,
+      "recbitfold_res_ratio": 0.2750666893719939,
+      "recbitfold_quant_sens": 0.03769006435086425,
+      "k_channel_outlier_ratio": 2.4270541667938232,
+      "attn_entropy": 5.789930164813995,
+      "curvature_cancel_pct": 14.006504663407766
+    },
+    {
+      "layer": 1,
+      "recbitfold_slot_ratio": 0.4204593737123268,
+      "recbitfold_res_ratio": 0.2693061533160314,
+      "recbitfold_quant_sens": 0.03664176546998729,
+      "k_channel_outlier_ratio": 3.432077556848526,
+      "attn_entropy": 2.163012683391571,
+      "curvature_cancel_pct": 11.15783359694871
+    },
+    {
+      "layer": 2,
+      "recbitfold_slot_ratio": 0.5476212428552255,
+      "recbitfold_res_ratio": 0.2925904103314659,
+      "recbitfold_quant_sens": 0.040925068111289854,
+      "k_channel_outlier_ratio": 1.274133026599884,
+      "attn_entropy": 1.3125787377357483,
+      "curvature_cancel_pct": 17.607290220449986
+    },
+    {
+      "layer": 3,
+      "recbitfold_slot_ratio": 0.4615178377845623,
+      "recbitfold_res_ratio": 0.28960709526957573,
+      "recbitfold_quant_sens": 0.04036991478424607,
+      "k_channel_outlier_ratio": 2.1690004765987396,
+      "attn_entropy": 1.5640429556369781,
+      "curvature_cancel_pct": 14.38519526332864
+    },
+    {
+      "layer": 4,
+      "recbitfold_slot_ratio": 0.4497277082621808,
+      "recbitfold_res_ratio": 0.29492583910618936,
+      "recbitfold_quant_sens": 0.041361813554283165,
+      "k_channel_outlier_ratio": 1.9560567438602448,
+      "attn_entropy": 2.08564430475235,
+      "curvature_cancel_pct": 15.319355797227777
+    },
+    {
+      "layer": 5,
+      "recbitfold_slot_ratio": 0.48838348727640946,
+      "recbitfold_res_ratio": 0.29791923139053506,
+      "recbitfold_quant_sens": 0.041922095725871716,
+      "k_channel_outlier_ratio": 1.5499149411916733,
+      "attn_entropy": 2.3522172272205353,
+      "curvature_cancel_pct": 18.82561426798046
+    },
+    {
+      "layer": 6,
+      "recbitfold_slot_ratio": 0.48306974008809417,
+      "recbitfold_res_ratio": 0.29580953664271425,
+      "recbitfold_quant_sens": 0.04152753206861998,
+      "k_channel_outlier_ratio": 2.163530111312866,
+      "attn_entropy": 2.6033885776996613,
+      "curvature_cancel_pct": 17.312417272018553
+    },
+    {
+      "layer": 7,
+      "recbitfold_slot_ratio": 0.46266347270921715,
+      "recbitfold_res_ratio": 0.3002006383699075,
+      "recbitfold_quant_sens": 0.04235067982107668,
+      "k_channel_outlier_ratio": 1.82563716173172,
+      "attn_entropy": 2.915047973394394,
+      "curvature_cancel_pct": 18.52548603313514
+    },
+    {
+      "layer": 8,
+      "recbitfold_slot_ratio": 0.5130579861166097,
+      "recbitfold_res_ratio": 0.3082634487692328,
+      "recbitfold_quant_sens": 0.043873783536269736,
+      "k_channel_outlier_ratio": 2.037154406309128,
+      "attn_entropy": 3.3280368745326996,
+      "curvature_cancel_pct": 23.30799746751114
+    },
+    {
+      "layer": 9,
+      "recbitfold_slot_ratio": 0.5133607101097988,
+      "recbitfold_res_ratio": 0.30721129752948156,
+      "recbitfold_quant_sens": 0.04367395804549002,
+      "k_channel_outlier_ratio": 1.7688200175762177,
+      "attn_entropy": 3.5488480925559998,
+      "curvature_cancel_pct": 24.724491382191346
+    },
+    {
+      "layer": 10,
+      "recbitfold_slot_ratio": 0.5422657706205213,
+      "recbitfold_res_ratio": 0.31025305439791545,
+      "recbitfold_quant_sens": 0.04425213785416997,
+      "k_channel_outlier_ratio": 1.4228430092334747,
+      "attn_entropy": 2.9247696101665497,
+      "curvature_cancel_pct": 26.488823653745253
+    },
+    {
+      "layer": 11,
+      "recbitfold_slot_ratio": 0.5504310312469546,
+      "recbitfold_res_ratio": 0.3105862118757292,
+      "recbitfold_quant_sens": 0.04431590666944038,
+      "k_channel_outlier_ratio": 1.392322614789009,
+      "attn_entropy": 3.3609475791454315,
+      "curvature_cancel_pct": 25.605517670525266
+    },
+    {
+      "layer": 12,
+      "recbitfold_slot_ratio": 0.45227055780659303,
+      "recbitfold_res_ratio": 0.3021591973764172,
+      "recbitfold_quant_sens": 0.04272076984320407,
+      "k_channel_outlier_ratio": 1.8188809752464294,
+      "attn_entropy": 2.9895514249801636,
+      "curvature_cancel_pct": 19.894934642352585
+    },
+    {
+      "layer": 13,
+      "recbitfold_slot_ratio": 0.5711908401878241,
+      "recbitfold_res_ratio": 0.31478978433590304,
+      "recbitfold_quant_sens": 0.04511653872572503,
+      "k_channel_outlier_ratio": 2.1920233368873596,
+      "attn_entropy": 3.7184013724327087,
+      "curvature_cancel_pct": 30.933702877479295
+    },
+    {
+      "layer": 14,
+      "recbitfold_slot_ratio": 0.5621356772232444,
+      "recbitfold_res_ratio": 0.31212040429064875,
+      "recbitfold_quant_sens": 0.04460684957023777,
+      "k_channel_outlier_ratio": 2.028381049633026,
+      "attn_entropy": 3.420327514410019,
+      "curvature_cancel_pct": 28.312560110971038
+    },
+    {
+      "layer": 15,
+      "recbitfold_slot_ratio": 0.5228007853661565,
+      "recbitfold_res_ratio": 0.3078357453424933,
+      "recbitfold_quant_sens": 0.043793883915126494,
+      "k_channel_outlier_ratio": 1.9637477844953537,
+      "attn_entropy": 2.597864091396332,
+      "curvature_cancel_pct": 24.854480215430556
+    },
+    {
+      "layer": 16,
+      "recbitfold_slot_ratio": 0.5042276022521266,
+      "recbitfold_res_ratio": 0.305984706996371,
+      "recbitfold_quant_sens": 0.04344272381063285,
+      "k_channel_outlier_ratio": 1.71949902176857,
+      "attn_entropy": 2.5716278851032257,
+      "curvature_cancel_pct": 23.494208210515406
+    },
+    {
+      "layer": 17,
+      "recbitfold_slot_ratio": 0.5230954019716225,
+      "recbitfold_res_ratio": 0.3114677944388512,
+      "recbitfold_quant_sens": 0.04448389169274936,
+      "k_channel_outlier_ratio": 1.6190539449453354,
+      "attn_entropy": 2.6177128851413727,
+      "curvature_cancel_pct": 24.713354066829773
+    },
+    {
+      "layer": 18,
+      "recbitfold_slot_ratio": 0.5227800096188029,
+      "recbitfold_res_ratio": 0.3117360967084985,
+      "recbitfold_quant_sens": 0.044533854544810264,
+      "k_channel_outlier_ratio": 1.6173530220985413,
+      "attn_entropy": 2.262994408607483,
+      "curvature_cancel_pct": 23.947177494446134
+    },
+    {
+      "layer": 19,
+      "recbitfold_slot_ratio": 0.49880320979665166,
+      "recbitfold_res_ratio": 0.3089424500787692,
+      "recbitfold_quant_sens": 0.04400269578537071,
+      "k_channel_outlier_ratio": 1.783202886581421,
+      "attn_entropy": 1.9138457626104355,
+      "curvature_cancel_pct": 20.687039760015175
+    },
+    {
+      "layer": 20,
+      "recbitfold_slot_ratio": 0.5347105612076622,
+      "recbitfold_res_ratio": 0.31075719228107074,
+      "recbitfold_quant_sens": 0.0443480689020131,
+      "k_channel_outlier_ratio": 1.977354347705841,
+      "attn_entropy": 2.2815155386924744,
+      "curvature_cancel_pct": 22.36776163928286
+    },
+    {
+      "layer": 21,
+      "recbitfold_slot_ratio": 0.4964003109793903,
+      "recbitfold_res_ratio": 0.30962953447554675,
+      "recbitfold_quant_sens": 0.04413419561871114,
+      "k_channel_outlier_ratio": 1.7138836234807968,
+      "attn_entropy": 2.1305410861968994,
+      "curvature_cancel_pct": 21.95842358065117
+    },
+    {
+      "layer": 22,
+      "recbitfold_slot_ratio": 0.5141543762324285,
+      "recbitfold_res_ratio": 0.3181324900011152,
+      "recbitfold_quant_sens": 0.045757658345108636,
+      "k_channel_outlier_ratio": 1.7385946214199066,
+      "attn_entropy": 2.135289788246155,
+      "curvature_cancel_pct": 23.014511985199317
+    },
+    {
+      "layer": 23,
+      "recbitfold_slot_ratio": 0.4917728440444725,
+      "recbitfold_res_ratio": 0.31461222805759054,
+      "recbitfold_quant_sens": 0.04508400365762081,
+      "k_channel_outlier_ratio": 1.6570530235767365,
+      "attn_entropy": 1.8237746804952621,
+      "curvature_cancel_pct": 20.91156951028857
+    },
+    {
+      "layer": 24,
+      "recbitfold_slot_ratio": 0.473044512044634,
+      "recbitfold_res_ratio": 0.31217155296525373,
+      "recbitfold_quant_sens": 0.04461685894550494,
+      "k_channel_outlier_ratio": 1.7061714679002762,
+      "attn_entropy": 1.7357715517282486,
+      "curvature_cancel_pct": 20.147429961968975
+    },
+    {
+      "layer": 25,
+      "recbitfold_slot_ratio": 0.4399164205263819,
+      "recbitfold_res_ratio": 0.3102961121947513,
+      "recbitfold_quant_sens": 0.044259647020666155,
+      "k_channel_outlier_ratio": 1.5457784533500671,
+      "attn_entropy": 1.4467068016529083,
+      "curvature_cancel_pct": 19.526516927446192
+    },
+    {
+      "layer": 26,
+      "recbitfold_slot_ratio": 0.49220022730832735,
+      "recbitfold_res_ratio": 0.31203036814287743,
+      "recbitfold_quant_sens": 0.044590494540586535,
+      "k_channel_outlier_ratio": 1.598933145403862,
+      "attn_entropy": 1.969641998410225,
+      "curvature_cancel_pct": 20.72132580756183
+    },
+    {
+      "layer": 27,
+      "recbitfold_slot_ratio": 0.5037635152833088,
+      "recbitfold_res_ratio": 0.3128484079535207,
+      "recbitfold_quant_sens": 0.04474698136669466,
+      "k_channel_outlier_ratio": 1.554187074303627,
+      "attn_entropy": 1.8738893568515778,
+      "curvature_cancel_pct": 20.119408259561062
+    },
+    {
+      "layer": 28,
+      "recbitfold_slot_ratio": 0.5018586496940362,
+      "recbitfold_res_ratio": 0.3051033865268213,
+      "recbitfold_quant_sens": 0.04327655319681364,
+      "k_channel_outlier_ratio": 1.5439497828483582,
+      "attn_entropy": 2.038912385702133,
+      "curvature_cancel_pct": 19.18401017257522
+    },
+    {
+      "layer": 29,
+      "recbitfold_slot_ratio": 0.43165551653091216,
+      "recbitfold_res_ratio": 0.3047566196494725,
+      "recbitfold_quant_sens": 0.04321323306511378,
+      "k_channel_outlier_ratio": 1.9171924889087677,
+      "attn_entropy": 1.6810482293367386,
+      "curvature_cancel_pct": 17.235956069853014
+    },
+    {
+      "layer": 30,
+      "recbitfold_slot_ratio": 0.535877432283958,
+      "recbitfold_res_ratio": 0.3137973213869751,
+      "recbitfold_quant_sens": 0.04492870434915479,
+      "k_channel_outlier_ratio": 1.9415843933820724,
+      "attn_entropy": 2.7283942103385925,
+      "curvature_cancel_pct": 22.278257603215543
+    },
+    {
+      "layer": 31,
+      "recbitfold_slot_ratio": 0.43417700150495814,
+      "recbitfold_res_ratio": 0.30377794997583074,
+      "recbitfold_quant_sens": 0.04302609431742264,
+      "k_channel_outlier_ratio": 1.9769468754529953,
+      "attn_entropy": 2.0396728217601776,
+      "curvature_cancel_pct": 16.015337600877313
+    }
+  ]
+}

@@ -1,0 +1,409 @@
+{
+  "spec": {
+    "num_layers": 36,
+    "num_q_heads": 32,
+    "num_kv_heads": 8,
+    "head_dim": 128,
+    "seq_len": 16384,
+    "hbm_budget_gb": 56.0,
+    "attn_type": "softmax",
+    "out_json": "/workspace/kvinfra_results/triton_bitplane_8b_16k.json"
+  },
+  "gpu": "NVIDIA A800-SXM4-80GB",
+  "numerical_verification": {
+    "softmax_res0p": {
+      "max_abs_err": 0.03125,
+      "rel_l2_err": 0.0012458166194027917,
+      "cos_sim": 0.9999992251396179
+    },
+    "softmax_res35p": {
+      "max_abs_err": 0.0625,
+      "rel_l2_err": 0.0021623639822855815,
+      "cos_sim": 0.9999978542327881
+    },
+    "softmax_res100p": {
+      "max_abs_err": 0.015625,
+      "rel_l2_err": 0.0010663400312489492,
+      "cos_sim": 0.9999995231628418
+    },
+    "silu_res0p": {
+      "max_abs_err": 0.0625,
+      "rel_l2_err": 0.0016249673190336421,
+      "cos_sim": 0.9999988079071045
+    },
+    "silu_res35p": {
+      "max_abs_err": 0.015625,
+      "rel_l2_err": 0.000722891531793692,
+      "cos_sim": 0.9999997615814209
+    },
+    "silu_res100p": {
+      "max_abs_err": 0.015625,
+      "rel_l2_err": 0.0008175389758688231,
+      "cos_sim": 0.9999997615814209
+    },
+    "softmax_s1_fused": {
+      "max_abs_err": 0.0625,
+      "rel_l2_err": 0.0021623588555528804,
+      "cos_sim": 0.9999977946281433
+    },
+    "silu_s1_fused": {
+      "max_abs_err": 0.015625,
+      "rel_l2_err": 0.0007243202860075796,
+      "cos_sim": 0.9999997615814209
+    }
+  },
+  "benchmarks": {
+    "B=1": {
+      "FP16_SDPA_GQA": {
+        "fits_hbm": true,
+        "total_kv_gb": 2.25,
+        "latency_1layer_ms": 0.06624693473180135,
+        "latency_all_layers_ms": 2.3848896503448485,
+        "throughput_tok_s": 419.30661230191623,
+        "speedup_vs_fp16": 1.0
+      },
+      "PyTorch_Unpack_50p_35r": {
+        "fits_hbm": true,
+        "total_kv_gb": 0.23565137386322021,
+        "latency_1layer_ms": 2.1710912068684896,
+        "latency_all_layers_ms": 78.15928344726562,
+        "throughput_tok_s": 12.794385463816386,
+        "speedup_vs_fp16": 0.030513197475178274
+      },
+      "RecBitFold_Quant_2.3b (100p,10r)": {
+        "fits_hbm": true,
+        "total_kv_gb": 0.36089015007019043,
+        "saving_pct": 83.9604377746582,
+        "latency_1layer_ms": 0.18347999254862468,
+        "latency_all_layers_ms": 6.605279731750489,
+        "throughput_tok_s": 151.39404243444304,
+        "effective_bw_gbs": 58.66562261357953,
+        "speedup_vs_fp16": 0.36105808492577196
+      },
+      "RecBitFold_Fold_50p_35r (7.6x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 0.23565137386322021,
+        "saving_pct": 89.5266056060791,
+        "latency_1layer_ms": 0.10633119742075602,
+        "latency_all_layers_ms": 3.8279231071472166,
+        "throughput_tok_s": 261.238267334282,
+        "effective_bw_gbs": 66.10078857842346,
+        "speedup_vs_fp16": 0.6230244400395498
+      },
+      "RecBitFold_Fold_30p_35r (12.7x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 0.1416013240814209,
+        "saving_pct": 93.70660781860352,
+        "latency_1layer_ms": 0.07756533622741699,
+        "latency_all_layers_ms": 2.7923521041870116,
+        "throughput_tok_s": 358.1210258192522,
+        "effective_bw_gbs": 54.44988967258739,
+        "speedup_vs_fp16": 0.8540791280472149
+      },
+      "RecBitFold_Elastic_50p_Base2b (14.5x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 0.15875244140625,
+        "saving_pct": 92.9443359375,
+        "latency_1layer_ms": 0.07363519668579102,
+        "latency_all_layers_ms": 2.6508670806884767,
+        "throughput_tok_s": 377.23505915667505,
+        "effective_bw_gbs": 64.30316225275571,
+        "speedup_vs_fp16": 0.899663988329981
+      }
+    },
+    "B=8": {
+      "FP16_SDPA_GQA": {
+        "fits_hbm": true,
+        "total_kv_gb": 18.0,
+        "latency_1layer_ms": 0.33873440424601237,
+        "latency_all_layers_ms": 12.194438552856445,
+        "throughput_tok_s": 656.0367634249194,
+        "speedup_vs_fp16": 1.0
+      },
+      "PyTorch_Unpack_50p_35r": {
+        "fits_hbm": true,
+        "total_kv_gb": 1.8852109909057617,
+        "latency_1layer_ms": 13.007447306315104,
+        "latency_all_layers_ms": 468.2681030273437,
+        "throughput_tok_s": 17.084230055987508,
+        "speedup_vs_fp16": 0.026041574205075357
+      },
+      "RecBitFold_Quant_2.3b (100p,10r)": {
+        "fits_hbm": true,
+        "total_kv_gb": 2.8871212005615234,
+        "saving_pct": 83.9604377746582,
+        "latency_1layer_ms": 0.6204122543334961,
+        "latency_all_layers_ms": 22.33484115600586,
+        "throughput_tok_s": 358.1847725766696,
+        "effective_bw_gbs": 138.79761948369176,
+        "speedup_vs_fp16": 0.5459827749693822
+      },
+      "RecBitFold_Fold_50p_35r (7.6x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 1.8852109909057617,
+        "saving_pct": 89.5266056060791,
+        "latency_1layer_ms": 0.392794132232666,
+        "latency_all_layers_ms": 14.140588760375977,
+        "throughput_tok_s": 565.7473062519988,
+        "effective_bw_gbs": 143.15032579634814,
+        "speedup_vs_fp16": 0.8623713453167571
+      },
+      "RecBitFold_Fold_30p_35r (12.7x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 1.1328105926513672,
+        "saving_pct": 93.70660781860352,
+        "latency_1layer_ms": 0.2586959997812907,
+        "latency_all_layers_ms": 9.313055992126465,
+        "throughput_tok_s": 859.0091165309689,
+        "effective_bw_gbs": 130.60654988312484,
+        "speedup_vs_fp16": 1.3093917359850502
+      },
+      "RecBitFold_Elastic_50p_Base2b (14.5x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 1.27001953125,
+        "saving_pct": 92.9443359375,
+        "latency_1layer_ms": 0.1833354632059733,
+        "latency_all_layers_ms": 6.600076675415039,
+        "throughput_tok_s": 1212.1071304822271,
+        "effective_bw_gbs": 206.6147342014397,
+        "speedup_vs_fp16": 1.8476207402680833
+      }
+    },
+    "B=16": {
+      "FP16_SDPA_GQA": {
+        "fits_hbm": true,
+        "total_kv_gb": 36.0,
+        "latency_1layer_ms": 0.6297786712646485,
+        "latency_all_layers_ms": 22.672032165527344,
+        "throughput_tok_s": 705.715300824594,
+        "speedup_vs_fp16": 1.0
+      },
+      "PyTorch_Unpack_50p_35r": {
+        "fits_hbm": true,
+        "total_kv_gb": 3.7704219818115234,
+        "latency_1layer_ms": 25.951472981770834,
+        "latency_all_layers_ms": 934.2530273437501,
+        "throughput_tok_s": 17.125981432985974,
+        "speedup_vs_fp16": 0.02426755011968013
+      },
+      "RecBitFold_Quant_2.3b (100p,10r)": {
+        "fits_hbm": true,
+        "total_kv_gb": 5.774242401123047,
+        "saving_pct": 83.9604377746582,
+        "latency_1layer_ms": 1.1634591420491536,
+        "latency_all_layers_ms": 41.88452911376953,
+        "throughput_tok_s": 382.00262336815916,
+        "effective_bw_gbs": 148.02710449863304,
+        "speedup_vs_fp16": 0.5412984852699207
+      },
+      "RecBitFold_Fold_50p_35r (7.6x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 3.7704219818115234,
+        "saving_pct": 89.5266056060791,
+        "latency_1layer_ms": 0.6561679840087891,
+        "latency_all_layers_ms": 23.622047424316406,
+        "throughput_tok_s": 677.3333281656902,
+        "effective_bw_gbs": 171.38479587643778,
+        "speedup_vs_fp16": 0.9597826876847635
+      },
+      "RecBitFold_Fold_30p_35r (12.7x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 2.2656211853027344,
+        "saving_pct": 93.70660781860352,
+        "latency_1layer_ms": 0.42788000106811525,
+        "latency_all_layers_ms": 15.40368003845215,
+        "throughput_tok_s": 1038.7128244717665,
+        "effective_bw_gbs": 157.92928819134644,
+        "speedup_vs_fp16": 1.471858160448103
+      },
+      "RecBitFold_Elastic_50p_Base2b (14.5x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 2.5400390625,
+        "saving_pct": 92.9443359375,
+        "latency_1layer_ms": 0.4209493319193522,
+        "latency_all_layers_ms": 15.154175949096679,
+        "throughput_tok_s": 1055.814585612868,
+        "effective_bw_gbs": 179.9732420397675,
+        "speedup_vs_fp16": 1.4960913903654915
+      }
+    },
+    "B=32": {
+      "FP16_SDPA_GQA": {
+        "fits_hbm": false,
+        "total_kv_gb": 72.0,
+        "oom": true
+      },
+      "RecBitFold_Quant_2.3b (100p,10r)": {
+        "fits_hbm": true,
+        "total_kv_gb": 11.548484802246094,
+        "saving_pct": 83.9604377746582,
+        "latency_1layer_ms": 1.6099173227945964,
+        "latency_all_layers_ms": 57.95702362060547,
+        "throughput_tok_s": 552.1332532442718,
+        "effective_bw_gbs": 213.95320810766054,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Fold_50p_35r (7.6x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 7.540843963623047,
+        "saving_pct": 89.5266056060791,
+        "latency_1layer_ms": 1.006502914428711,
+        "latency_all_layers_ms": 36.2341049194336,
+        "throughput_tok_s": 883.1458668884436,
+        "effective_bw_gbs": 223.46128240240714,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Fold_30p_35r (12.7x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 4.531242370605469,
+        "saving_pct": 93.70660781860352,
+        "latency_1layer_ms": 0.6565231959025065,
+        "latency_all_layers_ms": 23.634835052490235,
+        "throughput_tok_s": 1353.933713898646,
+        "effective_bw_gbs": 205.85650110079226,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Elastic_50p_Base2b (14.5x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 5.080078125,
+        "saving_pct": 92.9443359375,
+        "latency_1layer_ms": 0.5740095774332682,
+        "latency_all_layers_ms": 20.664344787597656,
+        "throughput_tok_s": 1548.56107604272,
+        "effective_bw_gbs": 263.96638306547237,
+        "speedup_vs_fp16": null
+      }
+    },
+    "B=64": {
+      "FP16_SDPA_GQA": {
+        "fits_hbm": false,
+        "total_kv_gb": 144.0,
+        "oom": true
+      },
+      "RecBitFold_Quant_2.3b (100p,10r)": {
+        "fits_hbm": true,
+        "total_kv_gb": 23.096969604492188,
+        "saving_pct": 83.9604377746582,
+        "latency_1layer_ms": 3.5475418090820314,
+        "latency_all_layers_ms": 127.71150512695313,
+        "throughput_tok_s": 501.1294787919072,
+        "effective_bw_gbs": 194.18910024861964,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Fold_50p_35r (7.6x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 15.081687927246094,
+        "saving_pct": 89.5266056060791,
+        "latency_1layer_ms": 2.5671483357747396,
+        "latency_all_layers_ms": 92.41734008789062,
+        "throughput_tok_s": 692.5107337988173,
+        "effective_bw_gbs": 175.22511563954725,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Fold_30p_35r (12.7x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 9.062484741210938,
+        "saving_pct": 93.70660781860352,
+        "latency_1layer_ms": 1.5769376118977865,
+        "latency_all_layers_ms": 56.769754028320314,
+        "throughput_tok_s": 1127.3608824881078,
+        "effective_bw_gbs": 171.40762827941236,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Elastic_50p_Base2b (14.5x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 10.16015625,
+        "saving_pct": 92.9443359375,
+        "latency_1layer_ms": 1.6909898122151692,
+        "latency_all_layers_ms": 60.875633239746094,
+        "throughput_tok_s": 1051.3237660781158,
+        "effective_bw_gbs": 179.20774082194174,
+        "speedup_vs_fp16": null
+      }
+    },
+    "B=128": {
+      "FP16_SDPA_GQA": {
+        "fits_hbm": false,
+        "total_kv_gb": 288.0,
+        "oom": true
+      },
+      "RecBitFold_Quant_2.3b (100p,10r)": {
+        "fits_hbm": true,
+        "total_kv_gb": 46.193939208984375,
+        "saving_pct": 83.9604377746582,
+        "latency_1layer_ms": 5.599849955240885,
+        "latency_all_layers_ms": 201.59459838867187,
+        "throughput_tok_s": 634.9376472539091,
+        "effective_bw_gbs": 246.04014661330913,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Fold_50p_35r (7.6x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 30.163375854492188,
+        "saving_pct": 89.5266056060791,
+        "latency_1layer_ms": 3.7583221435546874,
+        "latency_all_layers_ms": 135.29959716796876,
+        "throughput_tok_s": 946.0486407885857,
+        "effective_bw_gbs": 239.37749177325387,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Fold_30p_35r (12.7x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 18.124969482421875,
+        "saving_pct": 93.70660781860352,
+        "latency_1layer_ms": 2.311409505208333,
+        "latency_all_layers_ms": 83.21074218749999,
+        "throughput_tok_s": 1538.2629289806803,
+        "effective_bw_gbs": 233.88251661242285,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Elastic_50p_Base2b (14.5x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 20.3203125,
+        "saving_pct": 92.9443359375,
+        "latency_1layer_ms": 2.1607317606608074,
+        "latency_all_layers_ms": 77.78634338378907,
+        "throughput_tok_s": 1645.5330644411756,
+        "effective_bw_gbs": 280.4961444240751,
+        "speedup_vs_fp16": null
+      }
+    },
+    "B=256": {
+      "FP16_SDPA_GQA": {
+        "fits_hbm": false,
+        "total_kv_gb": 576.0,
+        "oom": true
+      },
+      "RecBitFold_Quant_2.3b (100p,10r)": {
+        "fits_hbm": false,
+        "total_kv_gb": 92.38787841796875,
+        "oom": true
+      },
+      "RecBitFold_Fold_50p_35r (7.6x)": {
+        "fits_hbm": false,
+        "total_kv_gb": 60.326751708984375,
+        "oom": true
+      },
+      "RecBitFold_Fold_30p_35r (12.7x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 36.24993896484375,
+        "saving_pct": 93.70660781860352,
+        "latency_1layer_ms": 4.556466166178385,
+        "latency_all_layers_ms": 164.03278198242185,
+        "throughput_tok_s": 1560.6636484860298,
+        "effective_bw_gbs": 237.28839512196467,
+        "speedup_vs_fp16": null
+      },
+      "RecBitFold_Elastic_50p_Base2b (14.5x)": {
+        "fits_hbm": true,
+        "total_kv_gb": 40.640625,
+        "saving_pct": 92.9443359375,
+        "latency_1layer_ms": 3.9292645772298176,
+        "latency_all_layers_ms": 141.45352478027343,
+        "throughput_tok_s": 1809.7816961270998,
+        "effective_bw_gbs": 308.4938242704399,
+        "speedup_vs_fp16": null
+      }
+    }
+  }
+}

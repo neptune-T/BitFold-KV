@@ -184,8 +184,8 @@ def run_a800_benchmarks(args: argparse.Namespace) -> None:
 
         fp16_ms_ref = row[base_key].get("latency_all_layers_ms", None)
 
-        # 2) Pure-PyTorch Unpack Reference (only for B <= 16 to avoid OOM)
-        if B <= 16:
+        # 2) Pure-PyTorch Unpack Reference (only when B*T fits comfortably without temp OOM)
+        if B <= 16 and (B * T <= 200000):
             M50 = int(round(0.50 * T))
             k_tmp = torch.randn(B, H_kv, M50, D, device=device, dtype=torch.bfloat16)
             v_tmp = torch.randn(B, H_kv, M50, D, device=device, dtype=torch.bfloat16)
@@ -213,8 +213,8 @@ def run_a800_benchmarks(args: argparse.Namespace) -> None:
         # 3) Our Fused Triton Bit-Plane FlashDecoding across operating tiers
         for cname, kr, rr in configs:
             M = max(64, int(round(kr * T)))
-            # Allocate packed container cleanly without giant FP32 temporary for B=256!
-            if B <= 64:
+            # Allocate packed container cleanly without giant FP32 temporary for large B*M!
+            if B * M <= 350000:
                 k_init = torch.randn(B, H_kv, M, D, device=device, dtype=torch.bfloat16)
                 v_init = torch.randn(B, H_kv, M, D, device=device, dtype=torch.bfloat16)
                 kv = pack_recbitfold_kv(k_init, v_init, res_ratio=rr, orig_len=T)

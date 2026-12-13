@@ -1,0 +1,129 @@
+{
+  "mode": "ruler_gen",
+  "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "num_layers": 32,
+  "target_tokens": 16384,
+  "samples_per_task": 12,
+  "results": {
+    "FP16_Full": {
+      "memory_saving_pct": 0.0,
+      "compression_ratio": 1.0,
+      "avg_em": 99.30555555555556,
+      "mk_niah_em": 100.0,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 97.91666666666667,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 95.83333333333333
+    },
+    "T1_KIVI_2bit": {
+      "memory_saving_pct": 84.11471220828851,
+      "compression_ratio": 6.295133038268105,
+      "avg_em": 79.16666666666667,
+      "mk_niah_em": 100.0,
+      "vt_em": 58.333333333333336,
+      "zipf_ht_all_em": 79.16666666666667,
+      "zipf_ht_head_em": 95.83333333333333,
+      "zipf_ht_tail_em": 62.5
+    },
+    "SOTA25_MiKV_25p4b_2b(~2.5b)": {
+      "memory_saving_pct": 81.22211342377432,
+      "compression_ratio": 5.325412931538742,
+      "avg_em": 95.1388888888889,
+      "mk_niah_em": 100.0,
+      "vt_em": 91.66666666666667,
+      "zipf_ht_all_em": 93.75,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 87.5
+    },
+    "T2A_PyramidKV_50pct": {
+      "memory_saving_pct": 49.609375,
+      "compression_ratio": 1.9844961240310077,
+      "avg_em": 86.1111111111111,
+      "mk_niah_em": 100.0,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 58.333333333333336,
+      "zipf_ht_head_em": 95.83333333333333,
+      "zipf_ht_tail_em": 20.833333333333332
+    },
+    "T2A_DynamicKV_50pct": {
+      "memory_saving_pct": 49.530588446362614,
+      "compression_ratio": 1.9813981760758788,
+      "avg_em": 75.69444444444444,
+      "mk_niah_em": 100.0,
+      "vt_em": 75.0,
+      "zipf_ht_all_em": 52.083333333333336,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 4.166666666666667
+    },
+    "SOTA26_KeepKV_50pct": {
+      "memory_saving_pct": 49.41419545312672,
+      "compression_ratio": 1.9768391724864052,
+      "avg_em": 82.6388888888889,
+      "mk_niah_em": 100.0,
+      "vt_em": 91.66666666666667,
+      "zipf_ht_all_em": 56.25,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 12.5
+    },
+    "SOTA26_CriticalKV_50pct": {
+      "memory_saving_pct": 49.609507439794186,
+      "compression_ratio": 1.9845013398216238,
+      "avg_em": 86.1111111111111,
+      "mk_niah_em": 100.0,
+      "vt_em": 100.0,
+      "zipf_ht_all_em": 58.333333333333336,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 16.666666666666668
+    },
+    "SOTA26_ExpAttn_50pct": {
+      "memory_saving_pct": 49.609507439794186,
+      "compression_ratio": 1.9845013398216238,
+      "avg_em": 13.888888888888888,
+      "mk_niah_em": 0.0,
+      "vt_em": 0.0,
+      "zipf_ht_all_em": 41.666666666666664,
+      "zipf_ht_head_em": 83.33333333333333,
+      "zipf_ht_tail_em": 0.0
+    },
+    "SOTA26_ThinKV_Hyb_55p": {
+      "memory_saving_pct": 88.45817230838911,
+      "compression_ratio": 8.664139049024653,
+      "avg_em": 79.16666666666666,
+      "mk_niah_em": 100.0,
+      "vt_em": 83.33333333333333,
+      "zipf_ht_all_em": 54.166666666666664,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 8.333333333333334
+    },
+    "RecBitFoldV2_Quant_2.3b": {
+      "memory_saving_pct": 84.34790958549506,
+      "compression_ratio": 6.3889229714216995,
+      "avg_em": 94.44444444444446,
+      "mk_niah_em": 100.0,
+      "vt_em": 91.66666666666667,
+      "zipf_ht_all_em": 91.66666666666667,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 83.33333333333333
+    },
+    "RecBitFoldV2_Quant_2.6b_IsoMiKV": {
+      "memory_saving_pct": 81.41593267627809,
+      "compression_ratio": 5.380953386471728,
+      "avg_em": 97.22222222222223,
+      "mk_niah_em": 100.0,
+      "vt_em": 91.66666666666667,
+      "zipf_ht_all_em": 100.0,
+      "zipf_ht_head_em": 100.0,
+      "zipf_ht_tail_em": 100.0
+    },
+    "RecBitFoldV26_Bal_50p_3b": {
+      "memory_saving_pct": 86.06344833706311,
+      "compression_ratio": 7.175376120187732,
+      "avg_em": 80.55555555555556,
+      "mk_niah_em": 100.0,
+      "vt_em": 66.66666666666667,
+      "zipf_ht_all_em": 75.0,
+      "zipf_ht_head_em": 70.83333333333333,
+      "zipf_ht_tail_em": 79.16666666666667
+    }
+  }
+}
