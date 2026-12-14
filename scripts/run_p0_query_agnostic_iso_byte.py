@@ -133,7 +133,12 @@ def build_scbench_multi_query_docs(
     domains = ["ORBITAL", "QUANTUM", "CRYSTAL", "NEBULA", "VORTEX", "SOLARIS", "COBALT", "ZENITH", "AETHER", "TITAN"]
 
     docs: List[Dict] = []
-    approx_fillers = max(60, target_tokens // 24)
+    # Calibrate filler line count to exact tokenizer token-per-line rate so ALL 6 facts
+    # (including q6_var_track's final update at 0.87 depth) stay strictly inside target_tokens!
+    sample_toks = [len(tokenizer.encode(f"Entry 0000: {f}\n", add_special_tokens=False)) for f in fillers]
+    avg_tok_per_line = max(12.0, float(np.mean(sample_toks)))
+    # Reserve ~550 tokens for header, 15 head mentions, 8 inserts, and word-level BPE margin
+    approx_fillers = max(40, int((target_tokens - 550) / avg_tok_per_line))
     for d in range(n_docs):
         # 1. Early rare tail key
         rare_k1 = f"ARC-{d:03d}-{rng.randint(10, 99)}"

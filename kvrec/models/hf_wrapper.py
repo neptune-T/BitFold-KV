@@ -61,6 +61,27 @@ def _cache_crop(cache: DynamicCache, target_len: int) -> None:
 class HFGenRecWrapper:
     """Wraps HuggingFace Qwen / OpenOneRec CausalLM for KV compression evaluation on A800."""
 
+    @staticmethod
+    def _resolve_local_snapshot(model_name_or_path: str) -> str:
+        """Resolve a HF repo ID against local offline caches (/workspace/hf_cache, /dev/shm/hf_cache)."""
+        from pathlib import Path
+        p = Path(model_name_or_path)
+        if p.exists():
+            return str(p)
+        if "/" in model_name_or_path:
+            folder = "models--" + model_name_or_path.replace("/", "--")
+            for root in (
+                Path("/workspace/hf_cache/hub"),
+                Path("/dev/shm/hf_cache/hub"),
+                Path.home() / ".cache" / "huggingface" / "hub",
+            ):
+                snaps = root / folder / "snapshots"
+                if snaps.is_dir():
+                    cands = sorted([d for d in snaps.iterdir() if d.is_dir()])
+                    if cands:
+                        return str(cands[-1])
+        return model_name_or_path
+
     def __init__(
         self,
         model_name_or_path: str = "OpenOneRec/OneRec-1.7B",
@@ -69,11 +90,12 @@ class HFGenRecWrapper:
         attn_implementation: str = "sdpa",
     ):
         self.model_name = model_name_or_path
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name_or_path, trust_remote_code=True)
+        resolved_path = self._resolve_local_snapshot(model_name_or_path)
+        self.tokenizer = AutoTokenizer.from_pretrained(resolved_path, trust_remote_code=True)
         if self.tokenizer.pad_token_id is None:
             self.tokenizer.pad_token_id = self.tokenizer.eos_token_id
         self.model = AutoModelForCausalLM.from_pretrained(
-            model_name_or_path,
+            resolved_path,
             dtype=dtype,
             device_map=device_map,
             attn_implementation=attn_implementation,
@@ -229,6 +251,7 @@ class HFGenRecWrapper:
         """Collect per-layer KV tensors (optionally un-rotated to Pre-RoPE space!) + mean ||q||^2/D + win_attn."""
         samples: Dict[int, List] = {l: [] for l in range(self.num_layers)}
         q_norm2_accum: Dict[int, List[float]] = {l: [] for l in range(self.num_layers)}
+        self.last_calib_q_samples: Dict[int, List[torch.Tensor]] = {l: [] for l in range(self.num_layers)}
 
         for batch in prompt_batches:
             input_ids = batch[0].to(self.device)
@@ -287,6 +310,7 @@ class HFGenRecWrapper:
                         q_w_rot = self._apply_rotary_exact(q_w, pos_w, inverse=False)
                     else:
                         q_w_rot = q_w
+                    self.last_calib_q_samples[l_idx].append(q_w_rot.detach().cpu())
                     n_rep = H_q // H_kv
                     k_rep = k_l[:, :, None, :, :].expand(B, H_kv, n_rep, T, D_h).reshape(B, H_q, T, D_h)
                     sc = torch.matmul(q_w_rot.float(), k_rep.float().transpose(-2, -1)) / (D_h ** 0.5)

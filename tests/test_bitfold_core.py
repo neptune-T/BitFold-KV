@@ -231,6 +231,26 @@ class TestBitFoldCore(unittest.TestCase):
             self.assertGreater(out.stats.compression_ratio, 1.5, comp.name)
             self.assertLess(out.stats.memory_saving_pct, 99.0, comp.name)
 
+    def test_turboquant_official_parity_pin_and_norm(self) -> None:
+        from kvrec.compression import TurboQuantCompressor
+        from kvrec.compression.base import PrefillMeta
+
+        torch.manual_seed(11)
+        B, H, T, D = 1, 2, 128, 64
+        k = torch.randn(B, H, T, D)
+        v = torch.randn(B, H, T, D)
+        pos = torch.arange(T).unsqueeze(0)
+        meta = PrefillMeta(item_ids=pos, timestamps=pos, actions=torch.zeros_like(pos), positions=pos, attn_type="softmax", num_layers=1)
+
+        for use_qjl in (False, True):
+            comp = TurboQuantCompressor(bits=3, use_qjl=use_qjl, fp16_sink_pin=4, fp16_recent_pin=16, norm_correction=True)
+            out = comp.compress_layer(0, k, v, meta)
+            self.assertTrue(torch.allclose(out.k_hat[:, :, :4, :], k[:, :, :4, :]))
+            self.assertTrue(torch.allclose(out.k_hat[:, :, -16:, :], k[:, :, -16:, :]))
+            self.assertTrue(torch.allclose(out.v_hat[:, :, :4, :], v[:, :, :4, :]))
+            self.assertTrue(torch.isfinite(out.k_hat).all())
+            self.assertGreater(out.stats.compression_ratio, 2.5)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

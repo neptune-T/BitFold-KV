@@ -172,11 +172,24 @@ class TurboQuantCompressor(BaseKVCompressor):
     and Values have no QJL rescue against long-tail collapse!
     """
 
-    def __init__(self, bits: int = 3, use_qjl: bool = True, seed: int = 2026):
+    def __init__(
+        self,
+        bits: int = 3,
+        use_qjl: bool = True,
+        seed: int = 2026,
+        fp16_sink_pin: int = 0,
+        fp16_recent_pin: int = 0,
+        norm_correction: bool = False,
+        name: Optional[str] = None,
+    ):
         self.bits = bits
         self.use_qjl = use_qjl and (bits >= 2)
         self.seed = seed
-        self.name = f"T1_TurboQuant_{bits}bit" if self.use_qjl else f"T1_PolarQuant_{bits}bit"
+        self.fp16_sink_pin = fp16_sink_pin
+        self.fp16_recent_pin = fp16_recent_pin
+        self.norm_correction = norm_correction
+        default_name = f"T1_TurboQuant_{bits}bit" if self.use_qjl else f"T1_PolarQuant_{bits}bit"
+        self.name = name or default_name
         self._rot_cache: Dict[tuple, torch.Tensor] = {}
         self._qjl_cache: Dict[tuple, torch.Tensor] = {}
 
@@ -192,20 +205,28 @@ class TurboQuantCompressor(BaseKVCompressor):
     def compress_layer(
         self, layer_idx: int, k: torch.Tensor, v: torch.Tensor, meta: PrefillMeta
     ) -> CompressedLayerKV:
-        D = k.shape[-1]
+        B, H, T, D = k.shape
         R, S = self._get_mats(layer_idx, D, k.device)
 
-        kr = torch.matmul(k.float(), R)
-        vr = torch.matmul(v.float(), R)
+        n_sink = min(self.fp16_sink_pin, T // 8) if self.fp16_sink_pin > 0 else 0
+        n_rec = min(self.fp16_recent_pin, max(0, T - n_sink) // 4) if self.fp16_recent_pin > 0 else 0
+        q_start, q_end = n_sink, T - n_rec
+        if q_end <= q_start:
+            return _pack_quant_result(k, k.clone(), v.clone(), meta, 16.0, 16.0, 0.0)
 
-        # Value: b-bit optimal Gaussian Lloyd-Max codebook
+        k_q = k[:, :, q_start:q_end, :]
+        v_q = v[:, :, q_start:q_end, :]
+        kr = torch.matmul(k_q.float(), R)
+        vr = torch.matmul(v_q.float(), R)
+
+        # Value: b-bit optimal Gaussian Lloyd-Max codebook (with optional official radial norm correction)
         cb_v = get_gaussian_codebook(self.bits, k.device)
-        vr_hat, vm = codebook_quant_dequant(vr, cb_v)
+        vr_hat, vm = codebook_quant_dequant(vr, cb_v, unbiased_radial_scale=self.norm_correction)
 
         if self.use_qjl:
             # Key: (b - 1)-bit Gaussian Lloyd-Max + 1-bit QJL unbiased residual!
             cb_k = get_gaussian_codebook(self.bits - 1, k.device)
-            kr_base, km_base = codebook_quant_dequant(kr, cb_k)
+            kr_base, km_base = codebook_quant_dequant(kr, cb_k, unbiased_radial_scale=self.norm_correction)
             r = kr - kr_base
             r_norm = r.norm(dim=-1, keepdim=True).clamp_min(1e-7)
             proj = torch.matmul(r, S.transpose(-2, -1))
@@ -213,15 +234,27 @@ class TurboQuantCompressor(BaseKVCompressor):
             # Exact unbiased QJL reconstruction in rotated space
             r_hat = (math.sqrt(math.pi / 2.0) / float(D)) * r_norm * torch.matmul(z, S)
             kr_hat = kr_base + r_hat
-            # Extra metadata: 1 FP16 residual norm per token vector (2 bytes)
+            # Extra metadata: 1 FP16 residual norm per quantized token vector (2 bytes)
             km = km_base + float(r_norm.numel() * 2)
         else:
             cb_k = get_gaussian_codebook(self.bits, k.device)
-            kr_hat, km = codebook_quant_dequant(kr, cb_k)
+            kr_hat, km = codebook_quant_dequant(kr, cb_k, unbiased_radial_scale=self.norm_correction)
 
-        k_hat = torch.matmul(kr_hat, R.transpose(-2, -1)).to(k.dtype)
-        v_hat = torch.matmul(vr_hat, R.transpose(-2, -1)).to(v.dtype)
-        return _pack_quant_result(k, k_hat, v_hat, meta, self.bits, self.bits, km + vm)
+        k_hat_q = torch.matmul(kr_hat, R.transpose(-2, -1)).to(k.dtype)
+        v_hat_q = torch.matmul(vr_hat, R.transpose(-2, -1)).to(v.dtype)
+
+        if n_sink > 0 or n_rec > 0:
+            k_hat = k.clone()
+            v_hat = v.clone()
+            k_hat[:, :, q_start:q_end, :] = k_hat_q
+            v_hat[:, :, q_start:q_end, :] = v_hat_q
+            n_q = q_end - q_start
+            n_pin = T - n_q
+            eff_bits = (n_q * float(self.bits) + n_pin * 16.0) / float(T)
+        else:
+            k_hat, v_hat = k_hat_q, v_hat_q
+            eff_bits = float(self.bits)
+        return _pack_quant_result(k, k_hat, v_hat, meta, eff_bits, eff_bits, km + vm)
 
 
 class SoftmaxJensenDebiasCompressor(BaseKVCompressor):
