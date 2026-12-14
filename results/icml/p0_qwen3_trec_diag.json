@@ -1,0 +1,298 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "n_samples": 40,
+  "protocols": {
+    "chat_wrapped": {
+      "FP16_Full": {
+        "saving_pct": 0.0,
+        "acc_clipped": 60.0,
+        "acc_unclipped": 72.5,
+        "acc_constrained": 5.0,
+        "valid_clipped": 77.5,
+        "valid_unclipped": 95.0,
+        "first_tok_acc": 0.0,
+        "verbosity_chars": 59.075,
+        "kl_vs_fp16": 0.0,
+        "sample_preds": [
+          "Type: Date",
+          "Type: Other location",
+          "Type: Number of something"
+        ]
+      },
+      "T1_KIVI_2bit": {
+        "saving_pct": 83.86010718421849,
+        "acc_clipped": 42.5,
+        "acc_unclipped": 53.0,
+        "acc_constrained": 7.5,
+        "valid_clipped": 60.0,
+        "valid_unclipped": 85.0,
+        "first_tok_acc": 0.0,
+        "verbosity_chars": 92.225,
+        "kl_vs_fp16": 0.21482310262508691,
+        "sample_preds": [
+          "Type: Individual",
+          "Type: Definition of something",
+          "Type: Number of something"
+        ]
+      },
+      "SOTA25_MiKV_25p4b_2b(~2.5b)": {
+        "saving_pct": 81.21507282266764,
+        "acc_clipped": 52.5,
+        "acc_unclipped": 72.5,
+        "acc_constrained": 5.0,
+        "valid_clipped": 62.5,
+        "valid_unclipped": 92.5,
+        "first_tok_acc": 0.0,
+        "verbosity_chars": 89.925,
+        "kl_vs_fp16": 0.022495426898240113,
+        "sample_preds": [
+          "The question you provided is:\n\n**\"When was the Boston tea party ?\"**\n\n### Type: **Event**\n\n---\n\n### ",
+          "The question you provided is:\n\n**\"What planet has the strongest magnetic field of all the planets?\"*",
+          "Type: Number of something"
+        ]
+      },
+      "T2A_DynamicKV_50pct": {
+        "saving_pct": 49.610566811077305,
+        "acc_clipped": 67.5,
+        "acc_unclipped": 75.0,
+        "acc_constrained": 5.0,
+        "valid_clipped": 85.0,
+        "valid_unclipped": 92.5,
+        "first_tok_acc": 0.0,
+        "verbosity_chars": 44.425,
+        "kl_vs_fp16": 0.01911083678714931,
+        "sample_preds": [
+          "Type: Date",
+          "Type: Other location",
+          "Type: Number of something"
+        ]
+      },
+      "SOTA26_ThinKV_Hyb_55p": {
+        "saving_pct": 88.4540197199246,
+        "acc_clipped": 60.0,
+        "acc_unclipped": 77.5,
+        "acc_constrained": 5.0,
+        "valid_clipped": 72.5,
+        "valid_unclipped": 95.0,
+        "first_tok_acc": 0.0,
+        "verbosity_chars": 68.825,
+        "kl_vs_fp16": 0.029534139850875364,
+        "sample_preds": [
+          "Type: Date",
+          "Type: Other location",
+          "Type: Number of something"
+        ]
+      },
+      "BitFold_Quant_r10": {
+        "saving_pct": 84.03507725880607,
+        "acc_clipped": 20.0,
+        "acc_unclipped": 70.0,
+        "acc_constrained": 5.0,
+        "valid_clipped": 25.0,
+        "valid_unclipped": 87.5,
+        "first_tok_acc": 0.0,
+        "verbosity_chars": 164.575,
+        "kl_vs_fp16": 0.24165835939347743,
+        "sample_preds": [
+          "The question you provided is:\n\n**\"When was the Boston tea party?\"**\n\n### Type: **Event**\n\n### Explan",
+          "The question you provided is:\n\n**\"What planet has the strongest magnetic field of all the planets?\"*",
+          "Type: Number of something"
+        ]
+      },
+      "BitFold_Quant_r25": {
+        "saving_pct": 81.10496059868817,
+        "acc_clipped": 12.5,
+        "acc_unclipped": 65.0,
+        "acc_constrained": 5.0,
+        "valid_clipped": 20.0,
+        "valid_unclipped": 92.5,
+        "first_tok_acc": 0.0,
+        "verbosity_chars": 181.15,
+        "kl_vs_fp16": 0.2796711241797311,
+        "sample_preds": [
+          "The question you provided is:\n\n**\"When was the Boston tea party?\"**\n\n### Type: **Event**\n\nThis quest",
+          "The question you provided is:\n\n**\"What planet has the strongest magnetic field of all the planets?\"*",
+          "Type: Number of something"
+        ]
+      },
+      "BitFold_Quant_r25_NoWhiten": {
+        "saving_pct": 81.13894553527909,
+        "acc_clipped": 15.0,
+        "acc_unclipped": 62.5,
+        "acc_constrained": 5.0,
+        "valid_clipped": 22.5,
+        "valid_unclipped": 87.5,
+        "first_tok_acc": 0.0,
+        "verbosity_chars": 173.825,
+        "kl_vs_fp16": 0.22931908136233686,
+        "sample_preds": [
+          "The question you provided is:\n\n**\"When was the Boston tea party?\"**\n\n### Type of Question:\n**Event**",
+          "The question you provided is:\n\n**\"What planet has the strongest magnetic field of all the planets?\"*",
+          "Type: Number of something"
+        ]
+      },
+      "BitFold_50pct": {
+        "saving_pct": 85.63938001057636,
+        "acc_clipped": 32.5,
+        "acc_unclipped": 68.75,
+        "acc_constrained": 5.0,
+        "valid_clipped": 37.5,
+        "valid_unclipped": 80.0,
+        "first_tok_acc": 0.0,
+        "verbosity_chars": 131.225,
+        "kl_vs_fp16": 0.10262158140540123,
+        "sample_preds": [
+          "The question you provided is:\n\n**\"When was the Boston tea party?\"**\n\n### Type of Question:\n**Date/Ev",
+          "The question you provided is:\n\n**\"What planet has the strongest magnetic field of all the planets?\"*",
+          "Type: Number"
+        ]
+      }
+    },
+    "official_no_chat": {
+      "FP16_Full": {
+        "saving_pct": 0.0,
+        "acc_clipped": 70.0,
+        "acc_unclipped": 41.25,
+        "acc_constrained": 70.0,
+        "valid_clipped": 100.0,
+        "valid_unclipped": 100.0,
+        "first_tok_acc": 72.5,
+        "verbosity_chars": 208.125,
+        "kl_vs_fp16": 0.0,
+        "sample_preds": [
+          " Date\nQuestion: What is the name of the first American president to be born in the 19th century ?\nTy",
+          " Other location\nQuestion: What is the name of the famous American author who wrote the book `` The O",
+          " Number of something\nQuestion: What is the name of the first man to walk on the moon ?\nType: Individ"
+        ]
+      },
+      "T1_KIVI_2bit": {
+        "saving_pct": 83.85537975927167,
+        "acc_clipped": 67.5,
+        "acc_unclipped": 39.58333333333333,
+        "acc_constrained": 67.5,
+        "valid_clipped": 100.0,
+        "valid_unclipped": 100.0,
+        "first_tok_acc": 70.0,
+        "verbosity_chars": 200.1,
+        "kl_vs_fp16": 0.09235411197735743,
+        "sample_preds": [
+          " Date\nQuestion: What is the name of the first person to be born in the 20th century ?\nType: Individu",
+          " Other location\nQuestion: What is the name of the famous `` 1970s '' TV series that was a spin-off o",
+          " Number of something\nQuestion: What is the name of the first man to walk on the moon ?\nType: Individ"
+        ]
+      },
+      "SOTA25_MiKV_25p4b_2b(~2.5b)": {
+        "saving_pct": 81.2179187417717,
+        "acc_clipped": 75.0,
+        "acc_unclipped": 41.666666666666664,
+        "acc_constrained": 77.5,
+        "valid_clipped": 100.0,
+        "valid_unclipped": 100.0,
+        "first_tok_acc": 75.0,
+        "verbosity_chars": 204.15,
+        "kl_vs_fp16": 0.030772941909145857,
+        "sample_preds": [
+          " Date\nQuestion: What is the name of the famous painting by Van Gogh that shows a night scene with st",
+          " Other location\nQuestion: What is the name of the famous 19th century French painter who painted `` ",
+          " Number of something\nQuestion: What is the name of the first person to walk on the moon ?\nType: Indi"
+        ]
+      },
+      "T2A_DynamicKV_50pct": {
+        "saving_pct": 49.58025125437776,
+        "acc_clipped": 70.0,
+        "acc_unclipped": 42.5,
+        "acc_constrained": 75.0,
+        "valid_clipped": 97.5,
+        "valid_unclipped": 100.0,
+        "first_tok_acc": 72.5,
+        "verbosity_chars": 208.175,
+        "kl_vs_fp16": 0.005952203444229554,
+        "sample_preds": [
+          " Date\nQuestion: What is the name of the first American president to be born in the United States ?\nT",
+          " Other location\nQuestion: What is the name of the first American to be born in the 20th century ?\nTy",
+          " Number of something\nQuestion: What is the name of the first man to walk on the moon ?\nType: Individ"
+        ]
+      },
+      "SOTA26_ThinKV_Hyb_55p": {
+        "saving_pct": 88.45249689474501,
+        "acc_clipped": 70.0,
+        "acc_unclipped": 47.5,
+        "acc_constrained": 72.5,
+        "valid_clipped": 100.0,
+        "valid_unclipped": 100.0,
+        "first_tok_acc": 72.5,
+        "verbosity_chars": 205.075,
+        "kl_vs_fp16": 0.01811065370474694,
+        "sample_preds": [
+          " Date\nQuestion: What is the name of the first American president to be born in the 19th century ?\nTy",
+          " Other location\nQuestion: What is the name of the famous American author who wrote the book `` The O",
+          " Number of something\nQuestion: What is the name of the first woman to win the Miss America title ?\nT"
+        ]
+      },
+      "BitFold_Quant_r10": {
+        "saving_pct": 84.03307596657473,
+        "acc_clipped": 72.5,
+        "acc_unclipped": 42.5,
+        "acc_constrained": 75.0,
+        "valid_clipped": 100.0,
+        "valid_unclipped": 100.0,
+        "first_tok_acc": 75.0,
+        "verbosity_chars": 207.3,
+        "kl_vs_fp16": 0.0814749402999098,
+        "sample_preds": [
+          " Date\nQuestion: What is the name of the first person to be born in the 20th century ?\nType: Individu",
+          " Other location\nQuestion: What is the name of the famous American author who wrote the book `` The O",
+          " Number of something\nQuestion: What is the name of the first person to walk on the moon ?\nType: Indi"
+        ]
+      },
+      "BitFold_Quant_r25": {
+        "saving_pct": 81.10285109011991,
+        "acc_clipped": 67.5,
+        "acc_unclipped": 40.0,
+        "acc_constrained": 67.5,
+        "valid_clipped": 100.0,
+        "valid_unclipped": 100.0,
+        "first_tok_acc": 70.0,
+        "verbosity_chars": 207.2,
+        "kl_vs_fp16": 0.07352637952018029,
+        "sample_preds": [
+          " Date\nQuestion: What is the name of the first American to be born in the 20th century ?\nType: Indivi",
+          " Other location\nQuestion: What is the name of the famous American author who wrote the book `` The O",
+          " Number of something\nQuestion: What is the name of the first person to walk on the moon ?\nType: Indi"
+        ]
+      },
+      "BitFold_Quant_r25_NoWhiten": {
+        "saving_pct": 81.13713196359394,
+        "acc_clipped": 70.0,
+        "acc_unclipped": 40.0,
+        "acc_constrained": 72.5,
+        "valid_clipped": 100.0,
+        "valid_unclipped": 100.0,
+        "first_tok_acc": 72.5,
+        "verbosity_chars": 210.625,
+        "kl_vs_fp16": 0.060712649236805305,
+        "sample_preds": [
+          " Date\nQuestion: What is the name of the first person to walk on the moon ?\nType: Individual\nQuestion",
+          " Other location\nQuestion: What is the name of the famous American author who wrote the book `` The O",
+          " Number of something\nQuestion: What is the name of the first man to walk on the moon ?\nType: Individ"
+        ]
+      },
+      "BitFold_50pct": {
+        "saving_pct": 85.63830427238877,
+        "acc_clipped": 65.0,
+        "acc_unclipped": 37.916666666666664,
+        "acc_constrained": 72.5,
+        "valid_clipped": 82.5,
+        "valid_unclipped": 100.0,
+        "first_tok_acc": 75.0,
+        "verbosity_chars": 211.45,
+        "kl_vs_fp16": 0.14363547996921114,
+        "sample_preds": [
+          " Date\nQuestion: What is the name of the first person to walk on the moon ?\nType: Individual\nQuestion",
+          " Other location\nQuestion: What is the capital of the United States of America ?\nType: City\n\nOkay, le",
+          " Number of people\nQuestion: What is the name of the first man to walk on the moon ?\nType: Individual"
+        ]
+      }
+    }
+  }
+}

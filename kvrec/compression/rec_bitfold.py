@@ -87,6 +87,8 @@ class RecBitFoldConfig:
     use_entropy_multiplicity: bool = False  # Softmax attention-weighted centroid + n_eff = exp(gamma * H(p_c))
     multiplicity_power: float = 1.0       # Damping exponent gamma in [0, 1] for Softmax entropy multiplicity
     per_head_selection: bool = False      # Independent per-KV-head anchor, Pre-RoPE fold & Residual Bit-Planes!
+    use_hadamard: bool = True             # Toggle orthogonal Hadamard rotation (for controlled ablations)
+    curv_lambda_fixed: Optional[float] = None  # Override curvature damping lambda (for factorial sweeps)
     seed: int = 2026
 
 
@@ -116,6 +118,8 @@ class RecBitFoldCompressor(BaseKVCompressor):
         self._last_res_ratios: Dict[int, float] = {}
 
     def _get_rot(self, layer_idx: int, d: int, device: torch.device) -> torch.Tensor:
+        if not self.cfg.use_hadamard:
+            return torch.eye(d, device=device, dtype=torch.float32)
         key = (layer_idx, d, str(device))
         if key not in self._rot_cache:
             self._rot_cache[key] = random_orthogonal_hadamard(
@@ -485,7 +489,11 @@ class RecBitFoldCompressor(BaseKVCompressor):
         k_out = k_out.to(planes["orig_dtype"])
         v_out = v_out.to(planes["orig_dtype"])
 
-        lam = self._curv_lambda.get(layer_idx, 1.0) if cfg.use_calibrated_curv else 0.0
+        lam = (
+            float(cfg.curv_lambda_fixed)
+            if cfg.curv_lambda_fixed is not None
+            else (self._curv_lambda.get(layer_idx, 1.0) if cfg.use_calibrated_curv else 0.0)
+        )
         fvar = planes["fvar"]
         if lam != 0.0:
             net_var = lam * (fvar - quant_var)

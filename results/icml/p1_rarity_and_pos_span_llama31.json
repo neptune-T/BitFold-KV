@@ -1,0 +1,213 @@
+{
+  "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "exp1a_rarity_folding": {
+    "FP16_Full": {
+      "save_pct": 0.0,
+      "high_freq_needed_em": 100.0,
+      "low_freq_needed_em": 100.0,
+      "low_freq_ci95": [
+        100.0,
+        100.0
+      ],
+      "avg_em": 100.0,
+      "quadrant_retention_pct": {
+        "Q1_HeadNeeded": 100.0,
+        "Q2_RareNeeded": 100.0,
+        "Q3_RareDistractor": 100.0,
+        "Q4_BgFiller": 100.0
+      },
+      "quadrant_residual_pct": {
+        "Q1_HeadNeeded": 100.0,
+        "Q2_RareNeeded": 100.0,
+        "Q3_RareDistractor": 100.0,
+        "Q4_BgFiller": 100.0
+      }
+    },
+    "Random_Priority": {
+      "save_pct": 92.53951044151096,
+      "high_freq_needed_em": 100.0,
+      "low_freq_needed_em": 0.0,
+      "low_freq_ci95": [
+        0.0,
+        0.0
+      ],
+      "avg_em": 50.0,
+      "quadrant_retention_pct": {
+        "Q1_HeadNeeded": 26.88204887218045,
+        "Q2_RareNeeded": 29.769736842105264,
+        "Q3_RareDistractor": 29.78283172064064,
+        "Q4_BgFiller": 31.256439233234914
+      },
+      "quadrant_residual_pct": {
+        "Q1_HeadNeeded": 6.779448621553885,
+        "Q2_RareNeeded": 2.6315789473684212,
+        "Q3_RareDistractor": 7.892100994355242,
+        "Q4_BgFiller": 8.705583861375658
+      }
+    },
+    "Attention_Only (w=1.0)": {
+      "save_pct": 92.53898891694215,
+      "high_freq_needed_em": 100.0,
+      "low_freq_needed_em": 0.0,
+      "low_freq_ci95": [
+        0.0,
+        0.0
+      ],
+      "avg_em": 50.0,
+      "quadrant_retention_pct": {
+        "Q1_HeadNeeded": 23.846334586466167,
+        "Q2_RareNeeded": 48.68421052631579,
+        "Q3_RareDistractor": 21.270920434327735,
+        "Q4_BgFiller": 31.83645335423225
+      },
+      "quadrant_residual_pct": {
+        "Q1_HeadNeeded": 6.715225563909774,
+        "Q2_RareNeeded": 7.894736842105263,
+        "Q3_RareDistractor": 6.6119358670681745,
+        "Q4_BgFiller": 8.31860891364697
+      }
+    },
+    "Rarity_Only (w=0.0)": {
+      "save_pct": 92.537890903785,
+      "high_freq_needed_em": 100.0,
+      "low_freq_needed_em": 94.73684210526315,
+      "low_freq_ci95": [
+        86.8421052631579,
+        100.0
+      ],
+      "avg_em": 97.36842105263158,
+      "quadrant_retention_pct": {
+        "Q1_HeadNeeded": 18.496240601503764,
+        "Q2_RareNeeded": 95.0657894736842,
+        "Q3_RareDistractor": 80.95484854622104,
+        "Q4_BgFiller": 29.63819345816583
+      },
+      "quadrant_residual_pct": {
+        "Q1_HeadNeeded": 0.0,
+        "Q2_RareNeeded": 57.89473684210526,
+        "Q3_RareDistractor": 55.05999651824008,
+        "Q4_BgFiller": 7.224904517751502
+      }
+    },
+    "Rarity+Attn_Ours (w=0.35)": {
+      "save_pct": 92.53650089736823,
+      "high_freq_needed_em": 100.0,
+      "low_freq_needed_em": 100.0,
+      "low_freq_ci95": [
+        100.0,
+        100.0
+      ],
+      "avg_em": 100.0,
+      "quadrant_retention_pct": {
+        "Q1_HeadNeeded": 17.309680451127818,
+        "Q2_RareNeeded": 97.03947368421052,
+        "Q3_RareDistractor": 66.72185622043143,
+        "Q4_BgFiller": 30.14973752162284
+      },
+      "quadrant_residual_pct": {
+        "Q1_HeadNeeded": 0.06578947368421052,
+        "Q2_RareNeeded": 86.67763157894737,
+        "Q3_RareDistractor": 40.41919778601761,
+        "Q4_BgFiller": 7.644608398101438
+      }
+    },
+    "Oracle_Future_Query": {
+      "save_pct": 92.54400839026648,
+      "high_freq_needed_em": 100.0,
+      "low_freq_needed_em": 100.0,
+      "low_freq_ci95": [
+        100.0,
+        100.0
+      ],
+      "avg_em": 100.0,
+      "quadrant_retention_pct": {
+        "Q1_HeadNeeded": 100.0,
+        "Q2_RareNeeded": 100.0,
+        "Q3_RareDistractor": 24.738066195142807,
+        "Q4_BgFiller": 31.742070222769396
+      },
+      "quadrant_residual_pct": {
+        "Q1_HeadNeeded": 100.0,
+        "Q2_RareNeeded": 100.0,
+        "Q3_RareDistractor": 5.512734540380698,
+        "Q4_BgFiller": 7.708637742958892
+      }
+    }
+  },
+  "exp1b_pos_span": {
+    "FP16_Full": {
+      "nll": 2.6066670417785645,
+      "ppl": 13.55380123292363
+    },
+    "pre_rope_span16": {
+      "space": "pre_rope",
+      "max_span": 16,
+      "nll": 2.6082730293273926,
+      "ppl": 13.57558595725876,
+      "mean_fold_var": 0.19705478567630053
+    },
+    "pre_rope_span64": {
+      "space": "pre_rope",
+      "max_span": 64,
+      "nll": 2.6044695377349854,
+      "ppl": 13.524049401765742,
+      "mean_fold_var": 0.19980686670169234
+    },
+    "pre_rope_span256": {
+      "space": "pre_rope",
+      "max_span": 256,
+      "nll": 2.607863664627075,
+      "ppl": 13.5700297289212,
+      "mean_fold_var": 0.19997334713116288
+    },
+    "pre_rope_span1024": {
+      "space": "pre_rope",
+      "max_span": 1024,
+      "nll": 2.6078076362609863,
+      "ppl": 13.569269443626682,
+      "mean_fold_var": 0.20055136526934803
+    },
+    "pre_rope_span4096": {
+      "space": "pre_rope",
+      "max_span": 4096,
+      "nll": 2.6007578372955322,
+      "ppl": 13.473945225028018,
+      "mean_fold_var": 0.09274201717926189
+    },
+    "post_rope_span16": {
+      "space": "post_rope",
+      "max_span": 16,
+      "nll": 2.6091561317443848,
+      "ppl": 13.587579885183596,
+      "mean_fold_var": 0.22524433676153421
+    },
+    "post_rope_span64": {
+      "space": "post_rope",
+      "max_span": 64,
+      "nll": 2.606563091278076,
+      "ppl": 13.552392381728612,
+      "mean_fold_var": 0.22856708359904587
+    },
+    "post_rope_span256": {
+      "space": "post_rope",
+      "max_span": 256,
+      "nll": 2.608365774154663,
+      "ppl": 13.576845081021167,
+      "mean_fold_var": 0.22890609875321388
+    },
+    "post_rope_span1024": {
+      "space": "post_rope",
+      "max_span": 1024,
+      "nll": 2.6041948795318604,
+      "ppl": 13.520335420719107,
+      "mean_fold_var": 0.22954672062769532
+    },
+    "post_rope_span4096": {
+      "space": "post_rope",
+      "max_span": 4096,
+      "nll": 2.6084840297698975,
+      "ppl": 13.578450714124859,
+      "mean_fold_var": 0.18212674418464303
+    }
+  }
+}

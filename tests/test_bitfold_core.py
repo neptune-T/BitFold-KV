@@ -26,6 +26,12 @@ if str(ROOT) not in sys.path:
 
 from kvrec.compression.base import PrefillMeta
 from kvrec.compression.rec_bitfold import RecBitFoldCompressor, RecBitFoldConfig
+from kvrec.compression.sota_2025_2026 import (
+    KVQuantCompressor,
+    KVzipCompressor,
+    KeyDiffCompressor,
+)
+from kvrec.compression.track1_quant import TurboQuantCompressor
 from kvrec.compression.track1_quant.utils import get_gaussian_codebook, random_orthogonal_hadamard
 from kvrec.kernels.triton_bitplane_attn import (
     PackedBitPlaneKV,
@@ -189,6 +195,41 @@ class TestBitFoldCore(unittest.TestCase):
             self.assertGreater(layer_kv.stats.memory_saving_pct, 75.0)
             self.assertTrue(torch.isfinite(layer_kv.k_hat).all())
             self.assertTrue(torch.isfinite(layer_kv.v_hat).all())
+
+    def test_query_agnostic_and_lowbit_baselines(self) -> None:
+        torch.manual_seed(123)
+        B, H, T, D = 1, 4, 256, 64
+        k = torch.randn(B, H, T, D)
+        v = torch.randn(B, H, T, D)
+        k[..., 0] = k[..., 0] * 12.0 + 3.0
+        pos = torch.arange(T).unsqueeze(0)
+        meta = PrefillMeta(
+            item_ids=pos,
+            timestamps=pos,
+            actions=torch.zeros_like(pos),
+            positions=pos,
+            attn_type="softmax",
+            num_layers=4,
+            last_window_attn=torch.rand(B, H, T),
+            kvzip_max_attn=torch.rand(B, H, T),
+            valid_mask=torch.ones((B, T), dtype=torch.bool),
+            token_rarity=torch.linspace(0.0, 1.0, T).unsqueeze(0),
+        )
+        for comp in (
+            KVQuantCompressor(bits=3, outlier_pct=0.01),
+            KVQuantCompressor(bits=2, outlier_pct=0.01),
+            KeyDiffCompressor(keep_ratio=0.50),
+            KeyDiffCompressor(keep_ratio=0.50, quant_bits=4),
+            KVzipCompressor(keep_ratio=0.50),
+            KVzipCompressor(keep_ratio=0.50, quant_bits=3),
+            TurboQuantCompressor(bits=3, use_qjl=True),
+            TurboQuantCompressor(bits=2, use_qjl=True),
+        ):
+            out = comp.compress_layer(0, k, v, meta)
+            self.assertTrue(torch.isfinite(out.k_hat).all(), comp.name)
+            self.assertTrue(torch.isfinite(out.v_hat).all(), comp.name)
+            self.assertGreater(out.stats.compression_ratio, 1.5, comp.name)
+            self.assertLess(out.stats.memory_saving_pct, 99.0, comp.name)
 
 
 if __name__ == "__main__":

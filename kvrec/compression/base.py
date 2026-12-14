@@ -77,9 +77,10 @@ class PrefillMeta:
     item_probs: Optional[torch.Tensor] = None   # [num_items + 1] empirical p(i)
     item_tiers: Optional[torch.Tensor] = None   # [num_items + 1] 1=head, 2=mid, 3=tail
     item_clusters: Optional[torch.Tensor] = None  # [num_items + 1] category / SID coarse cluster
-    # Optional attention stats collected during prefill (used by H2O / SnapKV baselines)
+    # Optional attention stats collected during prefill (used by H2O / SnapKV / KVzip baselines)
     last_window_attn: Optional[torch.Tensor] = None  # [B, H_kv, T]
     cumulative_attn: Optional[torch.Tensor] = None   # [B, H_kv, T]
+    kvzip_max_attn: Optional[torch.Tensor] = None    # [B, H_kv, T] (NeurIPS'25 KVzip max cross-query attn)
     # Optional padding mask (1 = valid, 0 = pad)
     valid_mask: Optional[torch.Tensor] = None        # [B, T]
     # Optional per-token long-tail/structural rarity [B, T] in [0, 1] and item/event span IDs [B, T]

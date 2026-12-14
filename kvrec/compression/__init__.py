@@ -34,7 +34,10 @@ from .rec_bitfold import RecBitFoldCompressor, RecBitFoldConfig
 from .sota_2025_2026 import (
     CriticalKVCompressor,
     ExpectedAttentionCompressor,
+    KVQuantCompressor,
+    KVzipCompressor,
     KeepKVCompressor,
+    KeyDiffCompressor,
     MiKVCompressor,
     PolarQuantCompressor,
     ThinKVHybridCompressor,
@@ -78,4 +81,7 @@ __all__ = [
     "ExpectedAttentionCompressor",
     "CriticalKVCompressor",
     "ThinKVHybridCompressor",
+    "KVQuantCompressor",
+    "KeyDiffCompressor",
+    "KVzipCompressor",
 ]

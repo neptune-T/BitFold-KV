@@ -1,0 +1,280 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "official_no_chat_tasks": [
+    "lcc",
+    "trec",
+    "triviaqa"
+  ],
+  "completed_tasks": [
+    "multifieldqa_en",
+    "hotpotqa",
+    "2wikimqa",
+    "trec",
+    "triviaqa",
+    "passage_retrieval_en",
+    "lcc",
+    "qasper"
+  ],
+  "task_counts": {
+    "multifieldqa_en": 150,
+    "hotpotqa": 200,
+    "2wikimqa": 200,
+    "trec": 200,
+    "triviaqa": 200,
+    "passage_retrieval_en": 200,
+    "lcc": 200,
+    "qasper": 200
+  },
+  "results": {
+    "FP16_Full": {
+      "memory_saving_pct": 0.0,
+      "compression_ratio": 1.0,
+      "macro_avg_score": 66.65977568509484,
+      "micro_avg_score": 67.11733934609204,
+      "micro_ci95": [
+        65.1168290137655,
+        69.10588105138609
+      ],
+      "diff_vs_fp16_ci95": [
+        0.0,
+        0.0
+      ],
+      "tasks": {
+        "multifieldqa_en": 52.47530219418143,
+        "hotpotqa": 62.62884705873836,
+        "2wikimqa": 42.57599206349206,
+        "trec": 72.0,
+        "triviaqa": 91.88968253968254,
+        "passage_retrieval_en": 100.0,
+        "lcc": 63.10167109665512,
+        "qasper": 48.60671052800919
+      },
+      "n_docs_total": 1550
+    },
+    "T2A_DynamicKV_50pct": {
+      "memory_saving_pct": 49.60499143230977,
+      "compression_ratio": 1.9843235042946898,
+      "macro_avg_score": 66.63828652221268,
+      "micro_avg_score": 67.11749529949167,
+      "micro_ci95": [
+        65.14657557780265,
+        69.10931804207571
+      ],
+      "diff_vs_fp16_ci95": [
+        -0.3413360056171162,
+        0.364164800609808
+      ],
+      "tasks": {
+        "multifieldqa_en": 51.78281442656416,
+        "hotpotqa": 62.12941641691641,
+        "2wikimqa": 42.817658730158726,
+        "trec": 72.0,
+        "triviaqa": 92.13968253968254,
+        "passage_retrieval_en": 100.0,
+        "lcc": 64.24586799961354,
+        "qasper": 47.990852064766095
+      },
+      "n_docs_total": 1550
+    },
+    "ThinKV_Hyb_55p": {
+      "memory_saving_pct": 88.45419450172531,
+      "compression_ratio": 8.661154045505373,
+      "macro_avg_score": 66.01913966183261,
+      "micro_avg_score": 66.47443035826139,
+      "micro_ci95": [
+        64.57833993162598,
+        68.4795829173452
+      ],
+      "diff_vs_fp16_ci95": [
+        -1.2820466215478317,
+        -0.0615460828889738
+      ],
+      "tasks": {
+        "multifieldqa_en": 51.90512807254094,
+        "hotpotqa": 61.476854156380014,
+        "2wikimqa": 42.37940115440115,
+        "trec": 71.0,
+        "triviaqa": 91.73968253968255,
+        "passage_retrieval_en": 100.0,
+        "lcc": 62.4881342301459,
+        "qasper": 47.16391714151042
+      },
+      "n_docs_total": 1550
+    },
+    "T1_KIVI_2bit": {
+      "memory_saving_pct": 84.12160084991031,
+      "compression_ratio": 6.297864101711736,
+      "macro_avg_score": 61.42287457477784,
+      "micro_avg_score": 61.81761398992383,
+      "micro_ci95": [
+        59.813914835666836,
+        63.959011388401485
+      ],
+      "diff_vs_fp16_ci95": [
+        -6.7186825392753295,
+        -3.981919859004937
+      ],
+      "tasks": {
+        "multifieldqa_en": 49.18595270525254,
+        "hotpotqa": 58.181420654696524,
+        "2wikimqa": 41.05636476812947,
+        "trec": 69.5,
+        "triviaqa": 89.98968253968255,
+        "passage_retrieval_en": 79.0,
+        "lcc": 58.94868652435354,
+        "qasper": 45.52088940610815
+      },
+      "n_docs_total": 1550
+    },
+    "MiKV_4b2b": {
+      "memory_saving_pct": 81.2167399212202,
+      "compression_ratio": 5.323889440948219,
+      "macro_avg_score": 66.21840020416613,
+      "micro_avg_score": 66.67119300870142,
+      "micro_ci95": [
+        64.67200047868083,
+        68.69108323470536
+      ],
+      "diff_vs_fp16_ci95": [
+        -1.0493282210589143,
+        0.14631122386599493
+      ],
+      "tasks": {
+        "multifieldqa_en": 52.181823263572326,
+        "hotpotqa": 62.75759102009101,
+        "2wikimqa": 43.20856782106782,
+        "trec": 73.0,
+        "triviaqa": 90.48968253968255,
+        "passage_retrieval_en": 99.5,
+        "lcc": 62.025158633350436,
+        "qasper": 46.58437835556495
+      },
+      "n_docs_total": 1550
+    },
+    "KVQuant_3bit": {
+      "memory_saving_pct": 77.63543288159937,
+      "compression_ratio": 4.471358621456357,
+      "macro_avg_score": 67.07580786462448,
+      "micro_avg_score": 67.53780626529245,
+      "micro_ci95": [
+        65.53839663242485,
+        69.53274263197353
+      ],
+      "diff_vs_fp16_ci95": [
+        -0.29903666206020074,
+        1.1677417114880229
+      ],
+      "tasks": {
+        "multifieldqa_en": 52.753857443917425,
+        "hotpotqa": 62.48869468345274,
+        "2wikimqa": 44.34606782106782,
+        "trec": 73.0,
+        "triviaqa": 91.55634920634921,
+        "passage_retrieval_en": 100.0,
+        "lcc": 63.841001518330174,
+        "qasper": 48.62049224387847
+      },
+      "n_docs_total": 1550
+    },
+    "KeyDiff_50p_Q4b": {
+      "memory_saving_pct": 85.53788707505464,
+      "compression_ratio": 6.914618943924324,
+      "macro_avg_score": 63.79252435810794,
+      "micro_avg_score": 64.295028024533,
+      "micro_ci95": [
+        62.28977874583192,
+        66.32223379456372
+      ],
+      "diff_vs_fp16_ci95": [
+        -4.0362644919405755,
+        -1.6412782687724843
+      ],
+      "tasks": {
+        "multifieldqa_en": 48.21491069893108,
+        "hotpotqa": 58.10869043258967,
+        "2wikimqa": 42.17871268738141,
+        "trec": 72.0,
+        "triviaqa": 88.43968253968255,
+        "passage_retrieval_en": 99.5,
+        "lcc": 61.34713280721351,
+        "qasper": 40.551065699065276
+      },
+      "n_docs_total": 1550
+    },
+    "BitFold-Quant (r=10%)": {
+      "memory_saving_pct": 83.08186195990916,
+      "compression_ratio": 5.910815939852863,
+      "macro_avg_score": 66.10725996194996,
+      "micro_avg_score": 66.62845356339216,
+      "micro_ci95": [
+        64.66383941596945,
+        68.66534006274046
+      ],
+      "diff_vs_fp16_ci95": [
+        -1.2318672295227666,
+        0.2734879908427026
+      ],
+      "tasks": {
+        "multifieldqa_en": 49.95025831724181,
+        "hotpotqa": 61.01670316398577,
+        "2wikimqa": 44.09329004329005,
+        "trec": 72.5,
+        "triviaqa": 91.88968253968254,
+        "passage_retrieval_en": 100.0,
+        "lcc": 63.558814181016324,
+        "qasper": 45.849331450383175
+      },
+      "n_docs_total": 1550
+    },
+    "BitFold-Quant (r=25%)": {
+      "memory_saving_pct": 81.1292110005392,
+      "compression_ratio": 5.2991954921894004,
+      "macro_avg_score": 66.52018799856366,
+      "micro_avg_score": 67.0453845688074,
+      "micro_ci95": [
+        65.0894034820033,
+        69.04645471205397
+      ],
+      "diff_vs_fp16_ci95": [
+        -0.8197954184524386,
+        0.6937600351932863
+      ],
+      "tasks": {
+        "multifieldqa_en": 50.239094321007556,
+        "hotpotqa": 61.96058247308247,
+        "2wikimqa": 43.46829004329005,
+        "trec": 74.0,
+        "triviaqa": 91.88968253968254,
+        "passage_retrieval_en": 100.0,
+        "lcc": 63.92273850528564,
+        "qasper": 46.68111610616103
+      },
+      "n_docs_total": 1550
+    },
+    "BitFold-50%": {
+      "memory_saving_pct": 88.9215942907165,
+      "compression_ratio": 9.026569582679377,
+      "macro_avg_score": 64.93861525146991,
+      "micro_avg_score": 65.42508571013369,
+      "micro_ci95": [
+        63.36615037713365,
+        67.32712598439613
+      ],
+      "diff_vs_fp16_ci95": [
+        -2.629243952712907,
+        -0.8237837884052365
+      ],
+      "tasks": {
+        "multifieldqa_en": 49.858031032892534,
+        "hotpotqa": 59.91182625972179,
+        "2wikimqa": 43.11785714285715,
+        "trec": 70.0,
+        "triviaqa": 92.05634920634921,
+        "passage_retrieval_en": 98.0,
+        "lcc": 64.37163606182524,
+        "qasper": 42.193222308113384
+      },
+      "n_docs_total": 1550
+    }
+  }
+}

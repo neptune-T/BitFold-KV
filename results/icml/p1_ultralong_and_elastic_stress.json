@@ -1,0 +1,358 @@
+{
+  "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "exp1c_ultralong": {
+    "kernels_64k_128k": {
+      "T65536_B16": {
+        "T": 65536,
+        "B": 16,
+        "bf16_32L_kv_gb": 128.0,
+        "softmax": {
+          "SDPA_BF16_ms": 2.51364803314209,
+          "Triton_INT8_ms": 3.6826080083847046,
+          "Triton_INT8_sp": 0.6825727928193602,
+          "BitFold_Quant_ms": 4.6596479415893555,
+          "BitFold_Quant_sp": 0.5394502041037701,
+          "BitFold_50_T0_ms": 2.545024037361145,
+          "BitFold_50_T0_sp": 0.9876716275530395,
+          "BitFold_50_T1_ms": 2.175600051879883,
+          "BitFold_50_T1_sp": 1.1553814916349667
+        },
+        "hstu_vs_triton_bf16": {
+          "Triton_BF16_HSTU_ms": 2.727743983268738,
+          "Triton_INT8_HSTU_ms": 3.1502559185028076,
+          "Triton_INT8_sp": 0.8658801233409401,
+          "BitFold_50_T0_ms": 2.556656002998352,
+          "BitFold_50_T0_sp": 1.0669186547074538,
+          "BitFold_50_T1_ms": 2.0419039726257324,
+          "BitFold_50_T1_sp": 1.3358825977311106
+        }
+      },
+      "T131072_B8": {
+        "T": 131072,
+        "B": 8,
+        "bf16_32L_kv_gb": 128.0,
+        "softmax": {
+          "SDPA_BF16_ms": 2.4753119945526123,
+          "Triton_INT8_ms": 3.0392799377441406,
+          "Triton_INT8_sp": 0.8144402770578202,
+          "BitFold_Quant_ms": 5.792288064956665,
+          "BitFold_Quant_sp": 0.42734614832577933,
+          "BitFold_50_T0_ms": 3.0560320615768433,
+          "BitFold_50_T0_sp": 0.8099757936686722,
+          "BitFold_50_T1_ms": 1.89792001247406,
+          "BitFold_50_T1_sp": 1.3042235596250893
+        },
+        "hstu_vs_triton_bf16": {
+          "Triton_BF16_HSTU_ms": 2.7591359615325928,
+          "Triton_INT8_HSTU_ms": 3.141551971435547,
+          "Triton_INT8_sp": 0.8782716270874846,
+          "BitFold_50_T0_ms": 3.0631680488586426,
+          "BitFold_50_T0_sp": 0.9007458675212631,
+          "BitFold_50_T1_ms": 1.7395359873771667,
+          "BitFold_50_T1_sp": 1.5861333031073166
+        }
+      }
+    },
+    "e2e_32k_64k": {
+      "32768": {
+        "1": {
+          "BF16": {
+            "oom": false,
+            "ttft_ms": 3888.111302629113,
+            "tpot_med_ms": 25.588383674621582,
+            "tpot_p95_ms": 26.328197860717772,
+            "tok_per_sec": 39.0802331525064,
+            "kv_gb": 4.000244617462158,
+            "peak_alloc_gb": 22.60756015777588,
+            "peak_resv_gb": 22.97265625
+          },
+          "BitFold-Quant": {
+            "oom": false,
+            "ttft_ms": 4169.445939362049,
+            "tpot_med_ms": 31.080656051635742,
+            "tpot_p95_ms": 33.760438156127925,
+            "tok_per_sec": 32.17435302326481,
+            "kv_gb": 0.7837224006652832,
+            "peak_alloc_gb": 19.391037940979004,
+            "peak_resv_gb": 21.111328125,
+            "real_ratio": 5.2502894710159715
+          },
+          "BitFold-50%": {
+            "oom": false,
+            "ttft_ms": 5872.5523594766855,
+            "tpot_med_ms": 32.63779067993164,
+            "tpot_p95_ms": 40.059896087646486,
+            "tok_per_sec": 30.639328801593212,
+            "kv_gb": 0.4442448616027832,
+            "peak_alloc_gb": 24.402934551239014,
+            "peak_resv_gb": 24.95703125,
+            "real_ratio": 9.469921518690112
+          },
+          "BitFold-50%_T1": {
+            "oom": false,
+            "ttft_ms": 6091.399708762765,
+            "tpot_med_ms": 31.782976150512695,
+            "tpot_p95_ms": 34.99646224975586,
+            "tok_per_sec": 31.46338452586571,
+            "kv_gb": 0.3076786994934082,
+            "peak_alloc_gb": 24.270636081695557,
+            "peak_resv_gb": 24.58203125,
+            "real_ratio": 13.994634777850441
+          }
+        },
+        "4": {
+          "BF16": {
+            "oom": false,
+            "ttft_ms": 14369.413198903203,
+            "tpot_med_ms": 47.41175842285156,
+            "tpot_p95_ms": 47.68116054534912,
+            "tok_per_sec": 84.36725683795935,
+            "kv_gb": 16.000977039337158,
+            "peak_alloc_gb": 45.48353910446167,
+            "peak_resv_gb": 46.767578125
+          },
+          "BitFold-Quant": {
+            "oom": false,
+            "ttft_ms": 16829.59907501936,
+            "tpot_med_ms": 42.64241600036621,
+            "tpot_p95_ms": 50.49003543853759,
+            "tok_per_sec": 93.80331545861867,
+            "kv_gb": 3.128632068634033,
+            "peak_alloc_gb": 25.36377763748169,
+            "peak_resv_gb": 32.052734375,
+            "real_ratio": 5.2502894710159715
+          },
+          "BitFold-50%": {
+            "oom": false,
+            "ttft_ms": 23006.39531388879,
+            "tpot_med_ms": 34.59511947631836,
+            "tpot_p95_ms": 38.12954235076904,
+            "tok_per_sec": 115.6232457222224,
+            "kv_gb": 1.7707219123840332,
+            "peak_alloc_gb": 34.96244287490845,
+            "peak_resv_gb": 41.265625,
+            "real_ratio": 9.469921518690112
+          },
+          "BitFold-50%_T1": {
+            "oom": false,
+            "ttft_ms": 23030.869411304593,
+            "tpot_med_ms": 32.16276741027832,
+            "tpot_p95_ms": 32.66816806793213,
+            "tok_per_sec": 124.36740747382677,
+            "kv_gb": 1.2244572639465332,
+            "peak_alloc_gb": 34.42471361160278,
+            "peak_resv_gb": 41.009765625,
+            "real_ratio": 13.994634777850441
+          }
+        },
+        "8": {
+          "BF16": {
+            "oom": false,
+            "ttft_ms": 14748.558970168233,
+            "tpot_med_ms": 78.13324737548828,
+            "tpot_p95_ms": 78.76813125610352,
+            "tok_per_sec": 102.3891911410524,
+            "kv_gb": 32.00195360183716,
+            "peak_alloc_gb": 48.46914005279541,
+            "peak_resv_gb": 53.5078125
+          },
+          "BitFold-Quant": {
+            "oom": false,
+            "ttft_ms": 32734.64610800147,
+            "tpot_med_ms": 63.451393127441406,
+            "tpot_p95_ms": 73.8644790649414,
+            "tok_per_sec": 126.08076207140307,
+            "kv_gb": 6.255157947540283,
+            "peak_alloc_gb": 28.495963096618652,
+            "peak_resv_gb": 33.3046875,
+            "real_ratio": 5.2502894710159715
+          },
+          "BitFold-50%": {
+            "oom": false,
+            "ttft_ms": 46423.92615415156,
+            "tpot_med_ms": 37.53668785095215,
+            "tpot_p95_ms": 54.75485401153564,
+            "tok_per_sec": 213.12482421906262,
+            "kv_gb": 3.539398670196533,
+            "peak_alloc_gb": 36.73616552352905,
+            "peak_resv_gb": 41.515625,
+            "real_ratio": 9.469921518690112
+          },
+          "BitFold-50%_T1": {
+            "oom": false,
+            "ttft_ms": 45943.2527218014,
+            "tpot_med_ms": 33.94756889343262,
+            "tpot_p95_ms": 36.31935424804688,
+            "tok_per_sec": 235.65752307958797,
+            "kv_gb": 2.446869373321533,
+            "peak_alloc_gb": 35.65217161178589,
+            "peak_resv_gb": 41.2578125,
+            "real_ratio": 13.994634777850441
+          }
+        },
+        "16": {
+          "BF16": {
+            "oom": true
+          },
+          "BitFold-Quant": {
+            "oom": false,
+            "ttft_ms": 65257.233465090394,
+            "tpot_med_ms": 109.4826545715332,
+            "tpot_p95_ms": 158.7144012451172,
+            "tok_per_sec": 146.1418711723509,
+            "kv_gb": 12.508270740509033,
+            "peak_alloc_gb": 34.75934982299805,
+            "peak_resv_gb": 40.083984375,
+            "real_ratio": 5.2502894710159715
+          },
+          "BitFold-50%": {
+            "oom": false,
+            "ttft_ms": 92450.52839443088,
+            "tpot_med_ms": 51.079105377197266,
+            "tpot_p95_ms": 52.737700843811034,
+            "tok_per_sec": 313.23962864750405,
+            "kv_gb": 7.076691150665283,
+            "peak_alloc_gb": 40.283610820770264,
+            "peak_resv_gb": 42.017578125,
+            "real_ratio": 9.469921518690112
+          },
+          "BitFold-50%_T1": {
+            "oom": false,
+            "ttft_ms": 91221.42087295651,
+            "tpot_med_ms": 46.01128005981445,
+            "tpot_p95_ms": 46.559730529785156,
+            "tok_per_sec": 347.74081440899,
+            "kv_gb": 4.891632556915283,
+            "peak_alloc_gb": 38.1070876121521,
+            "peak_resv_gb": 41.759765625,
+            "real_ratio": 13.994634777850441
+          }
+        }
+      },
+      "65536": {
+        "1": {
+          "BF16": {
+            "oom": false,
+            "ttft_ms": 9954.29852604866,
+            "tpot_med_ms": 31.961183547973633,
+            "tpot_p95_ms": 34.01405906677246,
+            "tok_per_sec": 31.28795272862794,
+            "kv_gb": 8.000488758087158,
+            "peak_alloc_gb": 30.249415397644043,
+            "peak_resv_gb": 32.19921875
+          },
+          "BitFold-Quant": {
+            "oom": false,
+            "ttft_ms": 10941.624954342842,
+            "tpot_med_ms": 39.03236770629883,
+            "tpot_p95_ms": 39.77790126800537,
+            "tok_per_sec": 25.619762744718802,
+            "kv_gb": 1.5417790412902832,
+            "peak_alloc_gb": 23.790705680847168,
+            "peak_resv_gb": 26.388671875,
+            "real_ratio": 5.264282598941321
+          },
+          "BitFold-50%": {
+            "oom": false,
+            "ttft_ms": 17670.23832537234,
+            "tpot_med_ms": 35.192800521850586,
+            "tpot_p95_ms": 36.59346351623535,
+            "tok_per_sec": 28.414902627005137,
+            "kv_gb": 0.8624882698059082,
+            "peak_alloc_gb": 47.85949182510376,
+            "peak_resv_gb": 48.326171875,
+            "real_ratio": 9.519852014934688
+          },
+          "BitFold-50%_T1": {
+            "oom": false,
+            "ttft_ms": 17872.72599339485,
+            "tpot_med_ms": 32.4150390625,
+            "tpot_p95_ms": 34.08273620605469,
+            "tok_per_sec": 30.84987798632242,
+            "kv_gb": 0.5891728401184082,
+            "peak_alloc_gb": 47.594717502593994,
+            "peak_resv_gb": 48.0625,
+            "real_ratio": 14.107510679089167
+          }
+        },
+        "4": {
+          "BF16": {
+            "oom": false,
+            "ttft_ms": 40428.00315283239,
+            "tpot_med_ms": 77.73102569580078,
+            "tpot_p95_ms": 77.89792098999024,
+            "tok_per_sec": 51.45950364342214,
+            "kv_gb": 32.00195360183716,
+            "peak_alloc_gb": 76.00088024139404,
+            "peak_resv_gb": 78.5859375
+          },
+          "BitFold-Quant": {
+            "oom": false,
+            "ttft_ms": 44134.219313040376,
+            "tpot_med_ms": 64.68255996704102,
+            "tpot_p95_ms": 64.8211513519287,
+            "tok_per_sec": 61.84047140431979,
+            "kv_gb": 6.160858631134033,
+            "peak_alloc_gb": 35.66236877441406,
+            "peak_resv_gb": 41.076171875,
+            "real_ratio": 5.264282598941321
+          },
+          "BitFold-50%": {
+            "oom": true
+          },
+          "BitFold-50%_T1": {
+            "oom": true
+          }
+        },
+        "8": {
+          "BF16": {
+            "oom": true
+          },
+          "BitFold-Quant": {
+            "oom": false,
+            "ttft_ms": 87468.50602701306,
+            "tpot_med_ms": 94.54753494262695,
+            "tpot_p95_ms": 94.71367950439453,
+            "tok_per_sec": 84.61352276243412,
+            "kv_gb": 12.319611072540283,
+            "peak_alloc_gb": 41.8262882232666,
+            "peak_resv_gb": 50.931640625,
+            "real_ratio": 5.264282598941321
+          },
+          "BitFold-50%": {
+            "oom": true
+          },
+          "BitFold-50%_T1": {
+            "oom": true
+          }
+        }
+      }
+    }
+  },
+  "exp1d_elastic_stress": {
+    "Naive_SingleThreshold_80p": {
+      "total_demotes": 128,
+      "total_promotes": 128,
+      "thrash_flips_within_4steps": 240,
+      "p50_step_ms": 35.68611200898886,
+      "p95_step_ms": 64.7397106513381,
+      "p99_step_ms": 72.46793422847986,
+      "max_step_ms": 125.7613506168127,
+      "kv_pool_mb_min": 1505.7734375,
+      "kv_pool_mb_max": 1784.484375,
+      "spike_kv_saving_mb": 278.7109375
+    },
+    "BitFold_Hysteresis_85_65_CD8": {
+      "total_demotes": 8,
+      "total_promotes": 8,
+      "thrash_flips_within_4steps": 0,
+      "p50_step_ms": 34.83120258897543,
+      "p95_step_ms": 53.53680392727255,
+      "p99_step_ms": 66.12146845087409,
+      "max_step_ms": 70.10560669004917,
+      "kv_pool_mb_min": 1505.7734375,
+      "kv_pool_mb_max": 1784.484375,
+      "spike_kv_saving_mb": 278.7109375
+    }
+  }
+}

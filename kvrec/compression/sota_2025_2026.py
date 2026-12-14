@@ -37,6 +37,8 @@ from kvrec.compression.base import (
     PrefillMeta,
 )
 from kvrec.compression.track1_quant.utils import (
+    codebook_quant_dequant,
+    get_gaussian_codebook,
     random_orthogonal_hadamard,
     uniform_asym_quant_dequant,
 )
@@ -612,3 +614,272 @@ class ThinKVHybridCompressor(BaseKVCompressor):
             torch.full((B, H, Mk), float(self.low_bits), device=device),
         )
         return cache
+
+
+class KVQuantCompressor(BaseKVCompressor):
+    """KVQuant (Hooper et al., NeurIPS 2024, arXiv:2401.18079): Pre-RoPE Non-Uniform + Dense-and-Sparse.
+
+    Faithful implementation of KVQuant's four core mechanisms:
+      1. Per-Channel Key quantization (Pre-RoPE when caller passes `pre_rope=True`) & Per-Token Value quantization.
+      2. Dense-and-Sparse Outlier Isolation: isolates the top `outlier_pct` (default 1.0%, i.e., 0.5% upper +
+         0.5% lower) scalar entries in exact FP16 sparse storage (honestly billed at 4 bytes/outlier: 2B val + 2B idx).
+      3. Non-Uniform Gaussian Lloyd-Max (nuqX) codebook on normalized non-outlier entries.
+      4. Attention Sink preservation (first `n_sink=4` tokens kept in FP16) + recent residual window.
+    """
+
+    def __init__(
+        self,
+        bits: int = 3,
+        outlier_pct: float = 0.01,
+        n_sink: int = 4,
+        residual_len: int = 16,
+        name: Optional[str] = None,
+    ):
+        self.bits = bits
+        self.outlier_pct = outlier_pct
+        self.n_sink = n_sink
+        self.residual_len = residual_len
+        self.name = name or f"SOTA24_KVQuant_{bits}bit"
+
+    @staticmethod
+    def _nuq_dense_sparse(
+        x: torch.Tensor,
+        bits: int,
+        axis: int,
+        outlier_pct: float,
+    ) -> Tuple[torch.Tensor, float, float]:
+        """Per-channel (axis=2) or per-token (axis=-1) dense-and-sparse Lloyd-Max quantization."""
+        xf = x.float()
+        B, H, T, D = xf.shape
+        if outlier_pct > 0.0:
+            half_p = 0.5 * outlier_pct
+            # Quantile along `axis` (torch.quantile requires small enough dim; for T>16K subsample cleanly)
+            if axis == 2:
+                # Per-channel over T: [B, H, 1, D]
+                if T <= 32768:
+                    lo = torch.quantile(xf, half_p, dim=2, keepdim=True)
+                    hi = torch.quantile(xf, 1.0 - half_p, dim=2, keepdim=True)
+                else:
+                    stride = max(1, T // 16384)
+                    lo = torch.quantile(xf[:, :, ::stride, :], half_p, dim=2, keepdim=True)
+                    hi = torch.quantile(xf[:, :, ::stride, :], 1.0 - half_p, dim=2, keepdim=True)
+            else:
+                # Per-token over D: [B, H, T, 1]
+                lo = torch.quantile(xf, half_p, dim=-1, keepdim=True)
+                hi = torch.quantile(xf, 1.0 - half_p, dim=-1, keepdim=True)
+            out_mask = (xf < lo) | (xf > hi)
+            x_dense = xf.clamp(min=lo, max=hi)
+        else:
+            out_mask = torch.zeros_like(xf, dtype=torch.bool)
+            x_dense = xf
+
+        # Standardize dense entries along `axis` and quantize with optimal Gaussian Lloyd-Max codebook
+        mean = x_dense.mean(dim=axis, keepdim=True)
+        std = x_dense.std(dim=axis, keepdim=True, unbiased=False).clamp_min(1e-6)
+        x_norm = (x_dense - mean) / std
+        cb = get_gaussian_codebook(bits, x.device)  # [2^bits]
+        dist = (x_norm.unsqueeze(-1) - cb).abs()
+        idx = dist.argmin(dim=-1)
+        x_q = cb[idx] * std + mean
+
+        # Restore exact FP16 sparse outliers
+        x_hat = torch.where(out_mask, xf, x_q).to(x.dtype)
+
+        # Exact byte accounting:
+        # Dense bits + per-group (mean, std) in FP16 (4B per vector) + sparse CSR outliers (4B each: 2B FP16 + 2B uint16 idx)
+        dense_bytes = float(x.numel() * bits / 8.0)
+        n_groups = float(mean.numel())
+        scale_bytes = n_groups * 4.0
+        n_outliers = float(out_mask.sum().item())
+        sparse_bytes = n_outliers * 4.0
+        return x_hat, dense_bytes, scale_bytes + sparse_bytes
+
+    def compress_layer(
+        self, layer_idx: int, k: torch.Tensor, v: torch.Tensor, meta: PrefillMeta
+    ) -> CompressedLayerKV:
+        B, H, T, D = k.shape
+        device = k.device
+        res_n = min(self.residual_len, max(0, T // 16))
+        sink_n = min(self.n_sink, max(0, T - res_n))
+        mid_st, mid_ed = sink_n, T - res_n
+
+        k_hat = k.clone()
+        v_hat = v.clone()
+        comp_bytes = float(B * H * (sink_n + res_n) * D * 2 * 2)
+        extra_meta = 0.0
+
+        if mid_ed > mid_st:
+            km_hat, kb, kmeta = self._nuq_dense_sparse(
+                k[:, :, mid_st:mid_ed, :], self.bits, axis=2, outlier_pct=self.outlier_pct
+            )
+            vm_hat, vb, vmeta = self._nuq_dense_sparse(
+                v[:, :, mid_st:mid_ed, :], self.bits, axis=-1, outlier_pct=self.outlier_pct
+            )
+            k_hat[:, :, mid_st:mid_ed, :] = km_hat
+            v_hat[:, :, mid_st:mid_ed, :] = vm_hat
+            comp_bytes += kb + vb
+            extra_meta += kmeta + vmeta
+
+        orig_bytes = float(B * H * T * D * 2 * 2)
+        stats = CompressionStats(
+            orig_tokens=T, comp_tokens=T, head_dim=D, num_kv_heads=H, batch_size=B,
+            orig_bytes=orig_bytes, comp_bytes=comp_bytes, extra_meta_bytes=extra_meta,
+        )
+        ones = (
+            meta.valid_mask.unsqueeze(1).expand(B, H, T).float()
+            if meta.valid_mask is not None
+            else torch.ones((B, H, T), device=device, dtype=torch.float32)
+        )
+        zeros = torch.zeros((B, H, T), device=device, dtype=torch.float32)
+        return CompressedLayerKV(
+            k_hat=k_hat, v_hat=v_hat, timestamps=meta.timestamps, positions=meta.positions,
+            multiplicity=ones, net_var_coeff=zeros, orig_len=T, stats=stats,
+            key_quant_var=(k_hat.float() - k.float()).pow(2).mean(dim=-1),
+            key_fold_var=zeros,
+            slot_bitwidths=torch.full((B, H, T), float(self.bits), device=device),
+        )
+
+
+def _apply_optional_kivi_quant(
+    cache: CompressedLayerKV,
+    quant_bits: Optional[int],
+    group_size: int = 64,
+) -> CompressedLayerKV:
+    """Optional KIVI-style post-selection quantization for strict Iso-Byte comparisons (4x/6x/8x/12x)."""
+    if quant_bits is None or quant_bits >= 16:
+        return cache
+    B, H, Mk, D = cache.k_hat.shape
+    gs = min(group_size, max(8, Mk))
+    k_q, meta_k = uniform_asym_quant_dequant(cache.k_hat, quant_bits, dim=2, group_size=gs)
+    v_q, meta_v = uniform_asym_quant_dequant(cache.v_hat, quant_bits, dim=-1, group_size=min(gs, D))
+    cache.k_hat = k_q.to(cache.k_hat.dtype)
+    cache.v_hat = v_q.to(cache.v_hat.dtype)
+    cache.stats.comp_bytes = float(B * H * Mk * D * 2 * quant_bits / 8.0)
+    cache.stats.extra_meta_bytes = float(meta_k + meta_v) + float(B * H * Mk * 4.0)  # positions + scales
+    cache.slot_bitwidths = torch.full((B, H, Mk), float(quant_bits), device=cache.k_hat.device)
+    return cache
+
+
+class KeyDiffCompressor(BaseKVCompressor):
+    """KeyDiff (2025/2026): Strictly Query-Agnostic Key-Diversity Token Selection.
+
+    Uses ZERO attention weights and ZERO future-query visibility. Ranks historical tokens per KV head
+    by angular dissimilarity (novelty) from the head's mean normalized anchor key:
+        score(h, t) = -cos(k_hat_{h,t}, mean_t k_hat_{h,t})
+    preserving geometrically distinct keys alongside attention sinks and the recent window.
+    Supports optional `quant_bits` for Iso-Byte hybrid Pareto comparisons.
+    """
+
+    def __init__(
+        self,
+        keep_ratio: float = 0.50,
+        recent_ratio: float = 0.12,
+        n_sink: int = 4,
+        quant_bits: Optional[int] = None,
+        group_size: int = 64,
+        name: Optional[str] = None,
+    ):
+        self.keep_ratio = keep_ratio
+        self.recent_ratio = recent_ratio
+        self.n_sink = n_sink
+        self.quant_bits = quant_bits
+        self.group_size = group_size
+        q_tag = f"_Q{quant_bits}b" if quant_bits is not None else ""
+        self.name = name or f"SOTA26_KeyDiff_{int(keep_ratio*100)}p{q_tag}"
+
+    def compress_layer(
+        self, layer_idx: int, k: torch.Tensor, v: torch.Tensor, meta: PrefillMeta
+    ) -> CompressedLayerKV:
+        B, H, T, D = k.shape
+        device = k.device
+        M = max(4, min(T, int(round(self.keep_ratio * T))))
+        if M >= T:
+            idx = torch.arange(T, device=device).view(1, 1, T).expand(B, H, T)
+            cache = _gather_tokens_per_head(k, v, meta, idx)
+            return _apply_optional_kivi_quant(cache, self.quant_bits, self.group_size)
+
+        n_recent = min(M, max(2, int(round(self.recent_ratio * M))))
+        n_hh = M - n_recent
+        hist_end = T - n_recent
+        recent_idx = torch.arange(hist_end, T, device=device).view(1, 1, n_recent).expand(B, H, n_recent)
+
+        if n_hh > 0 and hist_end > 0:
+            kh = F.normalize(k[:, :, :hist_end, :].float(), dim=-1)  # [B, H, hist_end, D]
+            anchor = F.normalize(kh.mean(dim=2, keepdim=True), dim=-1)  # [B, H, 1, D]
+            # Dissimilarity from anchor key: higher = more distinct / novel key
+            scores = -(kh * anchor).sum(dim=-1)  # [B, H, hist_end]
+            scores[:, :, : min(self.n_sink, hist_end)] = 1e6
+            if meta.valid_mask is not None:
+                scores = scores.masked_fill(~meta.valid_mask[:, :hist_end].unsqueeze(1), -1e9)
+            hh_idx = torch.topk(scores, k=min(n_hh, hist_end), dim=-1).indices
+            keep_idx, _ = torch.sort(torch.cat([hh_idx, recent_idx], dim=-1), dim=-1)
+        else:
+            keep_idx = recent_idx
+
+        cache = _gather_tokens_per_head(k, v, meta, keep_idx)
+        return _apply_optional_kivi_quant(cache, self.quant_bits, self.group_size)
+
+
+class KVzipCompressor(BaseKVCompressor):
+    """KVzip (Kim et al., NeurIPS 2025, arXiv:2505.23416): Query-Agnostic Context-Reconstruction Eviction.
+
+    Scores every historical KV token by its maximum cross-query attention score during chunked
+    teacher-forced context reconstruction (`meta.kvzip_max_attn`, computed in `HFGenRecWrapper`
+    with `needs_kvzip_probe=True`), optionally weighted by value norm (KVzip-V) and optionally
+    combined with KIVI quantization (`quant_bits`) for strict Iso-Byte comparisons!
+    """
+
+    needs_kvzip_probe: bool = True
+
+    def __init__(
+        self,
+        keep_ratio: float = 0.50,
+        recent_ratio: float = 0.08,
+        n_sink: int = 4,
+        use_v_norm: bool = False,
+        quant_bits: Optional[int] = None,
+        group_size: int = 64,
+        name: Optional[str] = None,
+    ):
+        self.keep_ratio = keep_ratio
+        self.recent_ratio = recent_ratio
+        self.n_sink = n_sink
+        self.use_v_norm = use_v_norm
+        self.quant_bits = quant_bits
+        self.group_size = group_size
+        q_tag = f"_Q{quant_bits}b" if quant_bits is not None else ""
+        self.name = name or f"SOTA25_KVzip_{int(keep_ratio*100)}p{q_tag}"
+
+    def compress_layer(
+        self, layer_idx: int, k: torch.Tensor, v: torch.Tensor, meta: PrefillMeta
+    ) -> CompressedLayerKV:
+        B, H, T, D = k.shape
+        device = k.device
+        M = max(4, min(T, int(round(self.keep_ratio * T))))
+        if M >= T:
+            idx = torch.arange(T, device=device).view(1, 1, T).expand(B, H, T)
+            cache = _gather_tokens_per_head(k, v, meta, idx)
+            return _apply_optional_kivi_quant(cache, self.quant_bits, self.group_size)
+
+        n_recent = min(M, max(2, int(round(self.recent_ratio * M))))
+        n_hh = M - n_recent
+        hist_end = T - n_recent
+        recent_idx = torch.arange(hist_end, T, device=device).view(1, 1, n_recent).expand(B, H, n_recent)
+
+        if n_hh > 0 and hist_end > 0:
+            if meta.kvzip_max_attn is not None:
+                scores = meta.kvzip_max_attn[:, :, :hist_end].float().clone()
+            else:
+                scores = _obs_scores_per_head(k, meta, hist_end, pool_kernel=1)
+            if self.use_v_norm:
+                scores = scores * v[:, :, :hist_end, :].float().norm(dim=-1).clamp_min(1e-6)
+            scores[:, :, : min(self.n_sink, hist_end)] = 1e6
+            if meta.valid_mask is not None:
+                scores = scores.masked_fill(~meta.valid_mask[:, :hist_end].unsqueeze(1), -1e9)
+            hh_idx = torch.topk(scores, k=min(n_hh, hist_end), dim=-1).indices
+            keep_idx, _ = torch.sort(torch.cat([hh_idx, recent_idx], dim=-1), dim=-1)
+        else:
+            keep_idx = recent_idx
+
+        cache = _gather_tokens_per_head(k, v, meta, keep_idx)
+        return _apply_optional_kivi_quant(cache, self.quant_bits, self.group_size)
